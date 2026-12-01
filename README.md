@@ -1,4 +1,4 @@
-# Rose Routine
+# Motema Life
 
 Application web d'accompagnement au quotidien pour une prise de masse musculaire : nutrition, courses, entraînement, mobilité, hygiène de vie et suivi des progrès.
 

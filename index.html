@@ -7,7 +7,7 @@
 <meta name="description" content="Coach quotidien prise de muscle : nutrition, courses, entraînement, mobilité, hygiène de vie et suivi des progrès.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23DD3F7C'%3E%3Ccircle cx='16' cy='9' r='6'/%3E%3Ccircle cx='9' cy='17' r='6' opacity='.7'/%3E%3Ccircle cx='23' cy='17' r='6' opacity='.7'/%3E%3Ccircle cx='16' cy='23' r='6'/%3E%3C/g%3E%3C/svg%3E">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Rose Routine</title>
+<title>Motema Life</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -216,7 +216,7 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="16" cy="9" r="6" opacity=".85"/><circle cx="9" cy="17" r="6" opacity=".6"/><circle cx="23" cy="17" r="6" opacity=".6"/><circle cx="16" cy="23" r="6" opacity=".85"/></g><circle cx="16" cy="16" r="3.4" fill="var(--bg)"/></svg>Rose Routine</div>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><circle cx="16" cy="9" r="6" opacity=".85"/><circle cx="9" cy="17" r="6" opacity=".6"/><circle cx="23" cy="17" r="6" opacity=".6"/><circle cx="16" cy="23" r="6" opacity=".85"/></g><circle cx="16" cy="16" r="3.4" fill="var(--bg)"/></svg>Motema Life</div>
   <div class="spacer"></div>
   <div class="sync" id="sync"><i></i><span>Chargement…</span></div>
   <a class="iconbtn" id="profileBtn" href="#profil" aria-label="Mon profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
@@ -1033,10 +1033,10 @@ function drawPlayer(){
 }
 
 let CAN_DL=!window.claude,DL=null;
-async function exportData(){if(!DL){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`rose-routine-${todayK()}.json`;document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée');return;}try{await DL.save({filename:`rose-routine-${todayK()}.json`,data:JSON.stringify(S)});toast('Sauvegarde téléchargée')}catch(e){toast('Téléchargement annulé')}}
+async function exportData(){if(!DL){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`motema-life-${todayK()}.json`;document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée');return;}try{await DL.save({filename:`motema-life-${todayK()}.json`,data:JSON.stringify(S)});toast('Sauvegarde téléchargée')}catch(e){toast('Téléchargement annulé')}}
 async function importData(el){const f=el?.files?.[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!x.profile)throw 0;merge(x);
   ['profile','plans','body'].forEach(n=>dirty.add(n));Object.keys(S.logs).forEach(k=>dirty.add('logs_'+k.slice(0,4)));Object.keys(S.training).forEach(k=>dirty.add('training_'+k.slice(0,4)));mark('profile');toast('Sauvegarde restaurée');render();}
-  catch(e){toast("Ce fichier n'est pas une sauvegarde Rose Routine")}el.value='';}
+  catch(e){toast("Ce fichier n'est pas une sauvegarde Motema Life")}el.value='';}
 async function addPhoto(){
   const file=$('#pf').files?.[0];if(!file){toast('Choisis une photo');return;}
   const img=new Image();const url=URL.createObjectURL(file);img.src=url;await img.decode().catch(()=>{});
