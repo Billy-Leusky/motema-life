@@ -11,11 +11,15 @@ Application web d'accompagnement au quotidien pour une prise de masse musculaire
 - **Courses** : liste générée depuis le menu, classée par rayon, quantités au paquet, coût estimé et budget, remplacement des produits indisponibles, prix modifiables.
 - **Sport** : 4 séances (priorité fessiers & jambes), séries / reps / repos, suivi des charges, progression conseillée, minuteur de repos.
 - **Mobilité** : routine du matin, étirements après séance, récupération jour off, minuteur guidé, calendrier de régularité.
-- **Progrès** : poids, mensurations, photos, performances, apports, bilan hebdomadaire ou mensuel avec ajustements recommandés.
+- **Progrès** : poids et poids objectif, mensurations, photos, performances, apports, bilan hebdomadaire ou mensuel avec ajustements recommandés, badges.
+- **Au quotidien** : navigation entre les jours pour compléter un oubli, humeur et journal, suivi du cycle menstruel (optionnel), recherche d'aliments, aliments perso et ajouts rapides.
+- **Préférences** : menus végétariens, plats à ne plus proposer, remplacement d'exercice selon le matériel, thème clair / sombre.
+- **Rappels** : export du planning vers le calendrier du téléphone (.ics avec alerte), notifications quand l'app est ouverte.
+- **Installable** : ajoute l'app à l'écran d'accueil, elle fonctionne hors connexion.
 
 ## Utilisation
 
-Un seul fichier, `index.html`, sans installation : ouvre-le dans un navigateur ou publie-le avec GitHub Pages.
+Ouvre `index.html` dans un navigateur ou publie le dépôt avec GitHub Pages. Sur téléphone, utilise « Ajouter à l'écran d'accueil » pour l'installer comme une app.
 
 ## Données
 
