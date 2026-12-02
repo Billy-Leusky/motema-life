@@ -10,10 +10,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Motema Life">
+<script src="supabase.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Motema Life</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: app shell — sticky top bar, bottom tab bar on phone, side rail on desktop; soft pink cards on a blush ground. */
 :root{
@@ -227,6 +228,81 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in
 @media (min-width:960px){.timer-pill{bottom:24px}}
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:no-preference){.card,.meal,.ex{transition:border-color .2s} .bar>i{transition:width .5s}}
+/* ===== Finition « type Apple » : même palette rose, surfaces douces, typographie système ===== */
+:root{--bg:#F7F1F4;--surface:#FFFFFF;--surface-2:#FBE9F0;--fill:rgba(130,50,90,.07);--ink:#2A1120;--ink-soft:#8B6878;--line:rgba(90,20,55,.10);
+  --rose:#E2457F;--rose-deep:#C42D67;--seg-on:#FFFFFF;--hero-a:#FFD6E5;--hero-b:#FDE7F0;--hero-c:#ECDDFB;
+  --shadow:0 1px 2px rgba(70,10,40,.04),0 12px 32px rgba(205,70,125,.08);
+  --font-body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,sans-serif;
+  --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,'Segoe UI',Roboto,sans-serif;--r:22px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E070A;--surface:#1B1116;--surface-2:#28171F;--fill:rgba(255,190,220,.08);--ink:#FCEAF2;--ink-soft:#B9939F;--line:rgba(255,190,220,.11);
+  --rose:#FF6FA6;--rose-deep:#FF8FBB;--seg-on:#3A2630;--hero-a:#3A1A2A;--hero-b:#24141B;--hero-c:#2A1F3D;--shadow:0 0 0 .5px rgba(255,190,220,.07)}}
+:root[data-theme="dark"]{--bg:#0E070A;--surface:#1B1116;--surface-2:#28171F;--fill:rgba(255,190,220,.08);--ink:#FCEAF2;--ink-soft:#B9939F;--line:rgba(255,190,220,.11);
+  --rose:#FF6FA6;--rose-deep:#FF8FBB;--seg-on:#3A2630;--hero-a:#3A1A2A;--hero-b:#24141B;--hero-c:#2A1F3D;--shadow:0 0 0 .5px rgba(255,190,220,.07)}
+body{font-size:16px;letter-spacing:-.011em;line-height:1.45}
+h1{font-size:2.15rem;letter-spacing:-.025em;line-height:1.1}
+h2{font-family:var(--font-ui);font-weight:700;font-size:1.22rem;letter-spacing:-.022em}
+h3{font-family:var(--font-ui);font-weight:700;font-size:1.04rem;letter-spacing:-.016em}
+.eyebrow{font-family:var(--font-ui);letter-spacing:.05em;font-weight:700;font-size:.7rem;color:var(--rose)}
+.small{font-size:.84rem}
+.top{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+.brand{font-size:1.3rem}
+.iconbtn{border:0;background:var(--fill);width:38px;height:38px;color:var(--ink)}
+.iconbtn.on{background:var(--rose);color:var(--on-rose)}
+.sync{font-size:.72rem;font-weight:600}
+.tabbar{background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
+.tab{font-size:.65rem;font-weight:600;font-family:var(--font-ui);letter-spacing:0;padding-top:9px}
+.tab.on{color:var(--rose)}
+.tab.on svg{fill:color-mix(in srgb,var(--rose) 22%,transparent)}
+.rail .tab{font-size:.95rem}
+.rail .tab.on{background:var(--surface);box-shadow:var(--shadow)}
+.card{border:0;border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card.soft{background:var(--surface-2);box-shadow:none}
+.hero{border:0;border-radius:28px;padding:22px;background:linear-gradient(155deg,var(--hero-a) 0%,var(--hero-b) 50%,var(--hero-c) 100%)}
+.hero .card{background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn{min-height:40px;padding:10px 18px;font-weight:600;font-family:var(--font-ui);letter-spacing:-.01em;transition:transform .15s ease,background .2s ease}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:32px;padding:6px 13px;font-size:.84rem}
+.btn.ghost{background:color-mix(in srgb,var(--rose) 11%,var(--surface));color:var(--rose-deep);border:0}
+.btn.ghost:hover{background:color-mix(in srgb,var(--rose) 17%,var(--surface))}
+.link{text-decoration:none;font-weight:600;color:var(--rose)}
+.link:hover{text-decoration:underline}
+.chip{border:0;background:var(--fill);font-weight:600;font-family:var(--font-ui);padding:4px 10px}
+.chip.mint{border:0}.chip.amber{border:0}.chip.lilac{border:0}
+.seg{background:var(--fill);border-radius:12px;padding:3px;gap:2px;width:max-content;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:9px;padding:6px 12px;font-weight:600;font-family:var(--font-ui);color:var(--ink);font-size:.84rem}
+.seg button.on{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+input[type=text],input[type=number],input[type=time],input[type=date],input[type=email],input[type=password],select,textarea{background:var(--fill);border:0;border-radius:12px;padding:11px 12px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--rose) 30%,transparent)}
+label.f{font-weight:600;font-size:.78rem;font-family:var(--font-ui)}
+.li{border-top:.5px solid var(--line)}
+.opt{border:0;background:var(--fill);border-radius:14px}
+.opt:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rose) 45%,transparent)}
+.opt.on{background:color-mix(in srgb,var(--rose) 12%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--rose)}
+.meal,.ex{border:0;border-radius:20px;box-shadow:var(--shadow)}
+.meal.eaten{background:color-mix(in srgb,var(--mint) 7%,var(--surface))}
+.tip{background:var(--fill);border-radius:14px}
+.tip.warn{background:color-mix(in srgb,var(--amber) 12%,var(--surface))}
+.tip.good{background:color-mix(in srgb,var(--mint) 11%,var(--surface))}
+.bar{height:8px;background:var(--fill)}
+.scale button{border:0;background:var(--fill);font-family:var(--font-ui);font-weight:600}
+.check{border-width:1.5px}
+.pex{background:var(--fill)}
+.badge{border:0;box-shadow:var(--shadow)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r)}
+.overlay{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet{border-radius:28px}
+.toast,.timer-pill{background:color-mix(in srgb,var(--ink) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-family:var(--font-ui)}
+table th{font-family:var(--font-ui)}
+.quote{position:relative;overflow:hidden;border-radius:24px;padding:20px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:12px}
+.quote::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--peach),var(--rose),var(--lilac))}
+.quote .verse{font-family:var(--font-display);font-style:italic;font-size:1.15rem;line-height:1.45;text-wrap:pretty}
+.quote .ref{font-family:var(--font-ui);font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rose)}
+.quote .aff{display:flex;gap:10px;align-items:flex-start;padding-top:12px;border-top:.5px solid var(--line);font-weight:600}
+.quote .aff svg{flex:0 0 18px;width:18px;height:18px;color:var(--rose);margin-top:2px}
+.account{display:flex;gap:14px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-ui);font-weight:700;font-size:1.3rem;color:#fff;background:linear-gradient(135deg,var(--peach),var(--rose));flex:0 0 auto}
+.msg{font-size:.86rem;padding:10px 12px;border-radius:12px;background:var(--fill)}
+.msg.err{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--ink)}
 </style>
 
 </head>
@@ -372,6 +448,48 @@ Object.assign(EX,{
 const ALT={hip:['bridge','hipu'],rdl:['rdlh','hyper'],bulg:['fente','step'],abd:['clam'],kick:['kickel'],plank:['deadbug'],lat:['latband','row'],incl:['floor','pushup'],row:['srow'],lraise:['lraiseb'],curl:['hammer'],tri:['dips'],deadbug:['plank'],squat:['goblet'],press:['goblet','squat'],hipu:['bridge'],step:['fente','bulg'],lcurl:['slcurl'],rcrunch:['deadbug'],sumo:['sumoh','rdlh'],pushup:['floor'],srow:['row'],hyper:['bridge'],face:['reardelt'],splank:['pallof'],pallof:['deadbug']};
 const MEAT=['poulet','dinde','thon','saumon','boeuf'];
 const isVeg=r=>!r.ing.some(([id])=>MEAT.includes(id));
+const VERSES=[
+ ["Je puis tout par celui qui me fortifie.","Philippiens 4:13"],
+ ["Je te loue de ce que je suis une créature si merveilleuse. Tes œuvres sont admirables, et mon âme le reconnaît bien.","Psaume 139:14"],
+ ["Elle est revêtue de force et de gloire, et elle se rit de l'avenir.","Proverbes 31:25"],
+ ["Elle ceint de force ses reins, et elle affermit ses bras.","Proverbes 31:17"],
+ ["Ne savez-vous pas que votre corps est le temple du Saint-Esprit qui est en vous ?","1 Corinthiens 6:19"],
+ ["Ceux qui se confient en l'Éternel renouvellent leur force. Ils prennent le vol comme les aigles ; ils courent, et ne se lassent point.","Ésaïe 40:31"],
+ ["Fortifie-toi et prends courage ! Ne t'effraie point, car l'Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.","Josué 1:9"],
+ ["Dieu est au milieu d'elle : elle n'est point ébranlée ; Dieu la secourt dès l'aube du matin.","Psaume 46:6"],
+ ["Les bontés de l'Éternel ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin.","Lamentations 3:22-23"],
+ ["Ne nous lassons pas de faire le bien ; car nous moissonnerons au temps convenable, si nous ne nous relâchons pas.","Galates 6:9"],
+ ["La joie de l'Éternel sera votre force.","Néhémie 8:10"],
+ ["C'est ici la journée que l'Éternel a faite : qu'elle soit pour nous un sujet d'allégresse et de joie !","Psaume 118:24"],
+ ["Tu es toute belle, mon amie, et il n'y a point en toi de défaut.","Cantique des cantiques 4:7"],
+ ["Ce n'est pas un esprit de timidité que Dieu nous a donné, mais un esprit de force, d'amour et de sagesse.","2 Timothée 1:7"],
+ ["Celui qui a commencé en vous cette bonne œuvre la rendra parfaite.","Philippiens 1:6"],
+ ["Il y a un temps pour tout, un temps pour toute chose sous les cieux.","Ecclésiaste 3:1"],
+ ["L'Éternel est mon berger : je ne manquerai de rien.","Psaume 23:1"],
+ ["Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.","Matthieu 11:28"],
+ ["Soit que vous mangiez, soit que vous buviez, soit que vous fassiez quelque autre chose, faites tout pour la gloire de Dieu.","1 Corinthiens 10:31"],
+ ["Courons avec persévérance dans la carrière qui nous est ouverte.","Hébreux 12:1"],
+ ["Confie-toi en l'Éternel de tout ton cœur, et ne t'appuie pas sur ta sagesse.","Proverbes 3:5"],
+ ["Soyez transformés par le renouvellement de l'intelligence.","Romains 12:2"],
+ ["Bien-aimé, je souhaite que tu prospères à tous égards et sois en bonne santé, comme prospère l'état de ton âme.","3 Jean 1:2"],
+ ["L'Éternel est ma force et mon bouclier ; en lui mon cœur se confie.","Psaume 28:7"],
+ ["Recommande à l'Éternel tes œuvres, et tes projets réussiront.","Proverbes 16:3"],
+ ["Ne crains rien, car je suis avec toi ; je te fortifie, je viens à ton secours.","Ésaïe 41:10"],
+ ["Je connais les projets que j'ai formés sur vous, projets de paix et non de malheur, afin de vous donner un avenir et de l'espérance.","Jérémie 29:11"],
+ ["Celle qui craint l'Éternel est celle qui sera louée.","Proverbes 31:30"]
+];
+const AFFS=["Douce avec toi-même, forte dans tes habitudes.","Ton corps n'est pas un projet à corriger, c'est un temple à honorer.","Petit pas aujourd'hui, grande fierté demain.",
+ "Les fessiers se construisent squat après squat, la confiance aussi.","Bois ton eau, mets ta playlist, et brille.","Tu n'as pas besoin d'être parfaite, juste régulière.",
+ "Mange pour nourrir ta force, jamais pour la punir.","Le repos fait partie du programme, ma belle.","Glow intérieur d'abord, glow extérieur ensuite.",
+ "Chaque répétition est une promesse que tu te tiens.","Ta seule comparaison : toi, la semaine dernière.","Rose dehors, solide dedans.",
+ "Discipline, douceur et un peu de paillettes.","Tu es déjà assez. Tu deviens simplement plus forte.","Une femme forte se construit un matin à la fois.",
+ "Aujourd'hui, choisis la version de toi qui prend soin d'elle.","Ta régularité est plus jolie que n'importe quel filtre.","Sois fière de chaque gorgée d'eau et de chaque série.",
+ "Les jours sans motivation, la discipline porte la couronne.","Prends ta place, prends tes kilos, prends ton temps."];
+const SPARK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.6L12 16l-1.8-5.4L4.5 9l5.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" opacity=".6"/></svg>';
+function quoteCard(dk){const n=Math.floor((pkey(dk)-new Date(pkey(dk).getFullYear(),0,0))/864e5)+(ui.qoff||0);
+  const v=VERSES[((n%VERSES.length)+VERSES.length)%VERSES.length],a=AFFS[(((n*7+3)%AFFS.length)+AFFS.length)%AFFS.length];
+  return `<section class="quote" aria-label="Citation du jour"><div class="row between"><p class="eyebrow">Parole du jour</p><div class="row" style="gap:12px"><button class="link small" data-act="qnext">Une autre</button><button class="link small" data-act="qcopy" data-t="${esc(v[0]+' — '+v[1]+'\n'+a)}">Copier</button></div></div>
+   <p class="verse">« ${esc(v[0])} »</p><p class="ref">${esc(v[1])}</p><div class="aff">${SPARK}<span>${esc(a)}</span></div></section>`;}
 const MOODS=['Difficile','Bof','Correct','Bien','Super'];
 const PHASES={men:['Règles',"Énergie parfois plus basse : garde ta séance mais baisse un peu les charges si besoin. Mise sur le fer (lentilles, épinards, bœuf) et l'hydratation."],fol:['Phase folliculaire',"Souvent la meilleure période pour progresser : bon moment pour tenter des charges plus lourdes."],ovu:['Ovulation (estimée)',"La force est souvent au top. Soigne l'échauffement, surtout avant squats et fentes."],lut:['Phase lutéale',"La faim peut augmenter et la rétention d'eau fait varier le poids de 0,5 à 1,5 kg : c'est normal, regarde la moyenne sur 7 jours."]};
 const SESSIONS={
@@ -437,7 +555,7 @@ const NAV=[
 const DEFAULT_PROFILE={setup:false,name:'',age:25,height:165,weight:58,activity:1.45,surplus:250,kcalAdjust:0,budget:70,level:'inter',
  trainDays:[0,1,3,5],workDays:[0,1,2,3,4],wake:'07:00',bed:'23:00',workStart:'09:00',workEnd:'17:30',lunch:'12:30',trainTime:'18:30',stepsGoal:7000,
  rem:{water:true,move:true,meals:true,routine:true},theme:'auto',veggie:false,goalWeight:null,cycleOn:false,cycleLen:28,periodLen:5,notif:false};
-const freshS=()=>({profile:{...DEFAULT_PROFILE,rem:{...DEFAULT_PROFILE.rem},trainDays:[...DEFAULT_PROFILE.trainDays],workDays:[...DEFAULT_PROFILE.workDays]},shop:{checked:{},pantry:{huile:true,soja:true},excluded:{},prices:{}},my:{foods:{},exSwap:{},banned:{},sessions:{},ex:{},program:{on:false,days:[null,null,null,null,null,null,null]},motemaDays:null},plans:{},logs:{},training:{},body:{weights:[],measures:[],periods:[]}});
+const freshS=()=>({profile:{...DEFAULT_PROFILE,rem:{...DEFAULT_PROFILE.rem},trainDays:[...DEFAULT_PROFILE.trainDays],workDays:[...DEFAULT_PROFILE.workDays]},shop:{checked:{},pantry:{huile:true,soja:true},excluded:{},prices:{}},my:{foods:{},exSwap:{},banned:{},sessions:{},ex:{},program:{on:false,days:[null,null,null,null,null,null,null]},motemaDays:null},plans:{},logs:{},training:{},body:{weights:[],measures:[],periods:[]},meta:{at:0,syncUser:null,syncedAt:0}});
 let S=freshS();
 const STANDALONE=!window.claude;const INIT_THEME=document.documentElement.getAttribute('data-theme');
 let PHOTOS=null;
@@ -528,8 +646,8 @@ function setsFor(spec){return S.profile.level==='debut'&&spec[1]>=4?spec[1]-1:sp
 let DB=null,UID=null,mode='loading';const dirty=new Set();let saveT=null,saving=false;
 function cacheLocal(){try{localStorage.setItem('roseRoutine',JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{const x=JSON.parse(localStorage.getItem('roseRoutine')||'null');if(x)merge(x)}catch(e){}}
-function merge(x){if(!x)return;['profile','shop','body','my'].forEach(k=>{if(x[k])S[k]={...S[k],...x[k]}});['plans','logs','training'].forEach(k=>{if(x[k])Object.assign(S[k],x[k])});if(!S.my.program)S.my.program={on:false,days:[null,null,null,null,null,null,null]};S.my.sessions=S.my.sessions||{};S.my.ex=S.my.ex||{};syncProgram();S.profile={...DEFAULT_PROFILE,...S.profile,rem:{...DEFAULT_PROFILE.rem,...(S.profile.rem||{})}};}
-function mark(kind,dk){const y=(dk||todayK()).slice(0,4);dirty.add(kind==='logs'||kind==='training'?`${kind}_${y}`:kind);cacheLocal();clearTimeout(saveT);saveT=setTimeout(flush,800);}
+function merge(x){if(!x)return;['profile','shop','body','my','meta'].forEach(k=>{if(x[k])S[k]={...S[k],...x[k]}});['plans','logs','training'].forEach(k=>{if(x[k])Object.assign(S[k],x[k])});if(!S.my.program)S.my.program={on:false,days:[null,null,null,null,null,null,null]};S.my.sessions=S.my.sessions||{};S.my.ex=S.my.ex||{};syncProgram();S.profile={...DEFAULT_PROFILE,...S.profile,rem:{...DEFAULT_PROFILE.rem,...(S.profile.rem||{})}};}
+function mark(kind,dk){S.meta=S.meta||{};S.meta.at=Date.now();if(cloudOn()){clearTimeout(cloudT);cloudT=setTimeout(cloudPush,2000);}const y=(dk||todayK()).slice(0,4);dirty.add(kind==='logs'||kind==='training'?`${kind}_${y}`:kind);cacheLocal();clearTimeout(saveT);saveT=setTimeout(flush,800);}
 function docData(name){
   if(name==='profile')return{profile:S.profile,shop:S.shop,my:S.my};
   if(name==='plans')return{plans:S.plans};
@@ -548,7 +666,7 @@ async function flush(){
 }
 function setSync(t,ok){const el=$('#sync');if(!el)return;el.className='sync'+(ok?' ok':'');el.querySelector('span').textContent=t;}
 async function boot(){
-  loadLocal();route();
+  loadLocal();initCloud();route();
   if(window.claude?.use)claude.use('downloads').then(d=>{if(d){DL=d;CAN_DL=true;if(ui.route==='profil')render();}}).catch(()=>{});
   try{
     if(!window.claude?.use)throw 0;
@@ -561,18 +679,51 @@ async function boot(){
     render();
   }catch(e){mode='local';setSync('Sur cet appareil',false);}
 }
+const SB_URL='https://evsazqbvxdsgoprelgyy.supabase.co',SB_KEY='sb_publishable_w4yEFQmawq7hbDGt3qglfA_lCo5a6ip';
+let SB=null,SBUSER=null,cloudT=null;
+const cloudOn=()=>!!(SB&&SBUSER);
+const FR_ERR=m=>{m=String(m||'');if(/Invalid login/i.test(m))return 'E-mail ou mot de passe incorrect.';if(/not confirmed/i.test(m))return "Confirme d'abord ton adresse grâce au lien reçu par e-mail.";
+  if(/already registered|already been registered/i.test(m))return 'Un compte existe déjà avec cet e-mail : connecte-toi.';if(/at least|Password should/i.test(m))return 'Le mot de passe doit faire au moins 8 caractères.';
+  if(/rate limit|security purposes/i.test(m))return 'Trop de tentatives. Réessaie dans quelques minutes.';if(/fetch|network/i.test(m))return 'Pas de connexion internet.';if(/valid email|invalid format/i.test(m))return 'Adresse e-mail invalide.';return m;};
+function initCloud(){if(!STANDALONE||!window.supabase?.createClient)return;
+  try{SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){SB=null;return;}
+  SB.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;const was=SBUSER?.id;SBUSER=u;
+    if(ev==='PASSWORD_RECOVERY'){ui.recovery=true;location.hash='profil';}
+    if(ev==='SIGNED_IN'&&location.hash.includes('access_token'))history.replaceState(null,'',location.pathname+'#jour');
+    if(u&&u.id!==was)setTimeout(cloudPull,0);
+    if(!u&&was)setSync('Sur cet appareil',false);
+    render();});
+}
+async function cloudPull(){if(!cloudOn())return;setSync('Synchronisation…',false);
+  const {data,error}=await SB.from('motema_state').select('data,updated_at').eq('user_id',SBUSER.id).maybeSingle();
+  if(error){setSync('Cloud indisponible · gardé sur cet appareil',false);return;}
+  const newDevice=S.meta?.syncUser!==SBUSER.id;
+  if(data?.data&&(newDevice||new Date(data.updated_at).getTime()>(S.meta?.syncedAt||0)+2000)){
+    S=freshS();merge(data.data);S.meta.syncUser=SBUSER.id;S.meta.syncedAt=Date.now();S.meta.at=new Date(data.updated_at).getTime();cacheLocal();PHOTOS=null;ui.draft={};toast('Tes données ont été récupérées depuis ton compte');}
+  else{S.meta.syncUser=SBUSER.id;await cloudPush();}
+  await pushLocalPhotos();setSync('Cloud · synchronisé',true);render();}
+async function cloudPush(){if(!cloudOn())return false;S.meta.syncUser=SBUSER.id;
+  const {error}=await SB.from('motema_state').upsert({user_id:SBUSER.id,data:S,updated_at:new Date().toISOString()});
+  if(error){setSync('Hors ligne · gardé sur cet appareil',false);return false;}
+  S.meta.syncedAt=Date.now();cacheLocal();setSync('Cloud · synchronisé',true);if(ui.route==='profil'&&!document.activeElement?.matches('input,select,textarea'))render();return true;}
+async function pushLocalPhotos(){if(!cloudOn())return;let local=[];try{local=JSON.parse(localStorage.getItem('roseRoutinePhotos')||'[]')}catch(e){}if(!local.length)return;
+  const {data}=await SB.from('motema_photos').select('id');const have=new Set((data||[]).map(r=>r.id));
+  for(const p of local.filter(p=>!have.has(p.id)))await SB.from('motema_photos').insert({id:p.id,d:p.d,pose:p.pose,img:p.img});}
 async function loadPhotos(){
   PHOTOS=[];
   if(mode==='db'){try{const s=await DB.doc(`data/users/${UID}/photos`).collection('items').get();PHOTOS=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){}}
   else{try{PHOTOS=JSON.parse(localStorage.getItem('roseRoutinePhotos')||'[]')}catch(e){}}
+  if(cloudOn()){const {data}=await SB.from('motema_photos').select('id,d,pose,img');(data||[]).forEach(r=>{if(!PHOTOS.some(p=>p.id===r.id))PHOTOS.push(r)});}
   PHOTOS.sort((a,b)=>a.d<b.d?-1:1);render();
 }
 async function savePhoto(p){
   PHOTOS.push(p);PHOTOS.sort((a,b)=>a.d<b.d?-1:1);
   if(mode==='db'){try{await DB.doc(`data/users/${UID}/photos`).collection('items').doc(p.id).set({d:p.d,pose:p.pose,img:p.img});toast('Photo enregistrée')}catch(e){toast("La photo n'a pas pu être enregistrée (trop lourde ?)")}}
-  else{try{localStorage.setItem('roseRoutinePhotos',JSON.stringify(PHOTOS))}catch(e){toast('Espace local plein : photo gardée pour cette visite seulement')}}
+  else{let okLocal=true;try{localStorage.setItem('roseRoutinePhotos',JSON.stringify(PHOTOS))}catch(e){okLocal=false}
+    if(cloudOn()){const {error}=await SB.from('motema_photos').insert({id:p.id,d:p.d,pose:p.pose,img:p.img});toast(error?"La photo n'a pas pu être envoyée dans le cloud":'Photo enregistrée dans ton compte');}
+    else if(!okLocal)toast('Espace local plein : crée un compte pour sauvegarder tes photos dans le cloud');}
 }
-async function delPhoto(id){PHOTOS=PHOTOS.filter(p=>p.id!==id);if(mode==='db'){try{await DB.doc(`data/users/${UID}/photos`).collection('items').doc(id).delete()}catch(e){}}else{try{localStorage.setItem('roseRoutinePhotos',JSON.stringify(PHOTOS))}catch(e){}}}
+async function delPhoto(id){PHOTOS=PHOTOS.filter(p=>p.id!==id);if(mode==='db'){try{await DB.doc(`data/users/${UID}/photos`).collection('items').doc(id).delete()}catch(e){}}else{try{localStorage.setItem('roseRoutinePhotos',JSON.stringify(PHOTOS))}catch(e){}if(cloudOn())await SB.from('motema_photos').delete().eq('id',id);}}
 
 /* ============ RENDER HELPERS ============ */
 function ring(val,max,label,unit,color){
@@ -649,6 +800,7 @@ V.jour=()=>{
     ${T.train?`<span class="chip rose">${esc(sTitle(sid))}</span>`:`<span class="chip lilac">Jour de repos actif</span>`}${P.cycleOn&&cycleInfo(dk)?`<span class="chip">${PHASES[cycleInfo(dk).ph][0]} · J${cycleInfo(dk).day}</span>`:''}</div>
     ${!isToday?`<div class="card" style="box-shadow:none"><b>${dk<todayK()?'Tu peux compléter ce que tu as oublié de noter.':'Voici ce qui est prévu ce jour-là.'}</b><p class="muted small">Repas, eau, pas, sommeil et humeur s'enregistrent pour le ${shortDate(dk)}.</p></div>`:nextI>=0?`<div class="card" style="box-shadow:none"><p class="eyebrow">${tl[nextI].t<=now?'Maintenant':'Ensuite · '+fromMin(tl[nextI].t)}</p><b style="font-size:1.1rem">${esc(tl[nextI].title)}</b><p class="muted small">${esc(tl[nextI].detail)}</p></div>`:`<div class="card" style="box-shadow:none"><b>Journée bouclée.</b><p class="muted small">Pense à noter ton sommeil demain matin.</p></div>`}
   </section>
+  <div style="margin-top:14px">${quoteCard(dk)}</div>
   ${rem.length?`<div class="stack" style="margin-top:14px">${rem.slice(0,3).map(r=>tip(r,'warn')).join('')}</div>`:''}
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><div class="card-h"><h2>Nutrition du jour</h2><a class="link" href="#repas">Menu détaillé</a></div>
@@ -695,7 +847,7 @@ function onboard(){const P=S.profile;
     <label class="f">Budget courses / sem. (€)<input id="o_budget" type="number" min="15" max="300" value="${P.budget}" data-act="pf" data-norender="1" data-k="budget" data-num="1"></label>
     <label class="f">Niveau<select id="o_level" data-act="pf" data-norender="1" data-k="level"><option value="debut" ${P.level==='debut'?'selected':''}>Débutante</option><option value="inter" ${P.level==='inter'?'selected':''}>Intermédiaire</option></select></label>
    </div>
-   <div class="row" style="margin-top:12px"><button class="btn" data-act="onboard">C'est parti</button><a class="link" href="#profil">Régler aussi mes horaires et jours de sport</a></div></section>`;}
+   <div class="row" style="margin-top:12px"><button class="btn" data-act="onboard">C'est parti</button><a class="link" href="#profil">Régler aussi mes horaires et jours de sport</a></div>${STANDALONE?'<p class="small muted" style="margin-top:10px">Déjà un compte ? <a class="link" href="#profil">Me connecter</a></p>':''}</section>`;}
 const allFoods=()=>({...FOODS,...S.my.foods});
 const curDay=()=>ui.route==='jour'&&ui.jday?ui.jday:todayK();
 function recentExtras(){const out=[];for(const k of Object.keys(S.logs).sort().reverse()){for(const e of [...(S.logs[k].extra||[])].reverse()){if(!out.some(r=>r.n===e.n))out.push(e);if(out.length>=6)return out;}}return out;}
@@ -1033,11 +1185,30 @@ function pBilan(){
   </div>`;
 }
 
+function accountCard(){
+  if(!STANDALONE)return `<div class="card" style="grid-column:1/-1"><div class="account"><div class="avatar">${esc((S.profile.name||'M')[0].toUpperCase())}</div><div style="min-width:0"><h2>Mon compte</h2><p class="small muted">${mode==='db'?'Ton compte Claude sert de compte Motema Life : tes données sont sauvegardées dans le cloud et synchronisées sur tous tes appareils.':'Ici, tes données restent sur cet appareil. Ouvre la version web de Motema Life pour créer un compte et sauvegarder dans le cloud.'}</p></div></div></div>`;
+  if(!SB)return `<div class="card" style="grid-column:1/-1"><h2>Mon compte</h2><p class="small muted" style="margin-top:6px">La connexion au compte n'est pas disponible pour le moment (pas de connexion internet ?). Tes données restent enregistrées sur cet appareil.</p></div>`;
+  const msg=ui.accMsg?`<p class="msg ${ui.accErr?'err':''}" style="margin-top:10px">${esc(ui.accMsg)}</p>`:'';
+  if(ui.recovery)return `<div class="card" style="grid-column:1/-1"><h2>Nouveau mot de passe</h2><div class="fgrid" style="margin-top:10px"><label class="f">Nouveau mot de passe<input id="acc_newpw" type="password" autocomplete="new-password" minlength="8"></label></div>${msg}<button class="btn sm" style="margin-top:10px" data-act="newpw">Enregistrer</button></div>`;
+  if(SBUSER){const t=S.meta?.syncedAt;const ago=t?(Date.now()-t<60000?"à l'instant":`le ${new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} à ${new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`):'pas encore';
+    return `<div class="card" style="grid-column:1/-1"><div class="account"><div class="avatar">${esc((S.profile.name||SBUSER.email||'M')[0].toUpperCase())}</div><div style="min-width:0;flex:1"><h2>${esc(S.profile.name||'Mon compte')}</h2><p class="small muted" style="overflow-wrap:anywhere">${esc(SBUSER.email)}</p></div><span class="chip mint">Cloud activé</span></div>
+     <p class="small" style="margin-top:12px">Tes données et tes photos sont sauvegardées automatiquement dans ton compte. Connecte-toi avec le même e-mail sur un autre appareil pour tout retrouver. Dernière sauvegarde : <b>${ago}</b>.</p>${msg}
+     <div class="row" style="margin-top:12px"><button class="btn sm" data-act="cloudsave">Sauvegarder maintenant</button><button class="btn ghost sm" data-act="logout">Se déconnecter</button></div>
+     <details style="margin-top:12px"><summary>Supprimer mes données du cloud</summary><p class="small muted" style="margin:6px 0">Efface tes données et photos de ton compte. Celles de cet appareil sont gardées.</p>${ui.confirm==='clouddel'?`<button class="btn danger sm" data-act="clouddel">Oui, tout supprimer du cloud</button> <button class="link small" data-act="confirm" data-v="">Annuler</button>`:`<button class="btn ghost sm" data-act="confirm" data-v="clouddel">Supprimer</button>`}</details></div>`;}
+  const signup=ui.accTab==='signup';
+  return `<div class="card" style="grid-column:1/-1"><div class="card-h"><div><h2>Mon compte</h2><p class="small muted">${signup?'Crée ton compte pour sauvegarder tes données dans le cloud et les retrouver sur tous tes appareils.':'Connecte-toi pour retrouver tes données sur cet appareil.'}</p></div></div>
+   ${seg([['login','Se connecter'],['signup','Créer un compte']],signup?'signup':'login','acctab')}
+   <div class="fgrid" style="margin-top:12px"><label class="f">E-mail<input id="acc_email" type="email" autocomplete="email" inputmode="email" placeholder="toi@exemple.com"></label>
+    <label class="f">Mot de passe<input id="acc_pw" type="password" autocomplete="${signup?'new-password':'current-password'}" placeholder="${signup?'8 caractères minimum':''}"></label></div>${msg}
+   <div class="row" style="margin-top:12px"><button class="btn" data-act="${signup?'signup':'login'}">${signup?'Créer mon compte':'Se connecter'}</button>${signup?'':'<button class="link small" data-act="forgot">Mot de passe oublié ?</button>'}</div>
+   ${signup?'<p class="small muted" style="margin-top:10px">Tes données actuelles seront envoyées dans ton nouveau compte. Personne d\'autre ne peut les voir.</p>':''}</div>`;
+}
 V.profil=()=>{
   const P=S.profile;const day=(arr,k)=>`<div class="seg" style="flex-wrap:wrap">${DS.map((d,i)=>`<button class="${arr.includes(i)?'on':''}" data-act="toggleday" data-k="${k}" data-i="${i}" aria-pressed="${arr.includes(i)}">${d}</button>`).join('')}</div>`;
   const T=targetsFor(todayK());
   return `<div class="page-head"><div><p class="eyebrow">Réglages</p><h1>Mon profil</h1><p class="sub">Tout se recalcule automatiquement : besoins, menus, courses, planning</p></div></div>
   <div class="grid g2" style="align-items:start">
+   ${accountCard()}
    <div class="card"><h2>Moi</h2><div class="fgrid" style="margin-top:10px">
     <label class="f">Prénom<input id="p_name" type="text" value="${esc(P.name)}" data-act="pf" data-k="name"></label>
     <label class="f">Âge<input id="p_age" type="number" min="14" max="90" value="${P.age}" data-act="pf" data-k="age" data-num="1"></label>
@@ -1091,7 +1262,7 @@ document.addEventListener('toggle',e=>{const k=e.target?.dataset?.keep;if(k)ui.o
 
 /* ============ ACTIONS ============ */
 function wkCur(){return ui.week||dkey(monday(new Date()));}
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act,ds=b.dataset;
   const today=curDay();
   switch(a){
@@ -1146,6 +1317,27 @@ document.addEventListener('click',e=>{
    case 'newex':{const n=$('#nx_n').value.trim();if(!n){toast("Donne un nom à l'exercice");return;}const t=$('#nx_t').value;const id='x'+Date.now().toString(36);
      S.my.ex[id]={n,m:$('#nx_m').value.trim()||'Personnalisé',low:$('#nx_z').value==='low'?1:0,bw:t!=='load'?1:0,time:t==='time'?1:0,tip:$('#nx_tip').value.trim()};mark('profile');toast('Exercice créé : choisis-le dans une séance');break;}
    case 'delex':{delete S.my.ex[ds.id];Object.values(S.my.sessions).forEach(se=>{se.ex=se.ex.filter(e=>e[0]!==ds.id)});ui.draft={};mark('profile');break;}
+   case 'qnext':ui.qoff=(ui.qoff||0)+1;break;
+   case 'qcopy':{navigator.clipboard?.writeText(ds.t).then(()=>toast('Citation copiée'),()=>toast('Copie impossible ici'))??toast('Copie impossible ici');return;}
+   case 'acctab':ui.accTab=ds.v;ui.accMsg='';break;
+   case 'login':case 'signup':{const email=$('#acc_email').value.trim(),pw=$('#acc_pw').value;if(!email||!pw){ui.accMsg='Indique ton e-mail et ton mot de passe.';ui.accErr=true;break;}
+     if(a==='signup'&&pw.length<8){ui.accMsg='Le mot de passe doit faire au moins 8 caractères.';ui.accErr=true;break;}
+     b.disabled=true;ui.accMsg='';
+     const red=location.origin+location.pathname;
+     const r=a==='login'?await SB.auth.signInWithPassword({email,password:pw}):await SB.auth.signUp({email,password:pw,options:{emailRedirectTo:red}});
+     if(r.error){ui.accMsg=FR_ERR(r.error.message);ui.accErr=true;}
+     else if(a==='signup'&&!r.data.session){ui.accMsg=`Compte créé ! Ouvre l'e-mail envoyé à ${email} et clique sur le lien pour l'activer, puis connecte-toi.`;ui.accErr=false;ui.accTab='login';}
+     else{ui.accMsg='';toast(a==='login'?'Connectée':'Compte créé, bienvenue !');}
+     break;}
+   case 'forgot':{const email=$('#acc_email').value.trim();if(!email){ui.accMsg='Indique ton e-mail, puis clique à nouveau sur « Mot de passe oublié ».';ui.accErr=true;break;}
+     const r=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});ui.accMsg=r.error?FR_ERR(r.error.message):`Si un compte existe pour ${email}, un lien pour changer ton mot de passe vient d'être envoyé.`;ui.accErr=!!r.error;break;}
+   case 'newpw':{const pw=$('#acc_newpw').value;if(pw.length<8){ui.accMsg='8 caractères minimum.';ui.accErr=true;break;}const r=await SB.auth.updateUser({password:pw});
+     if(r.error){ui.accMsg=FR_ERR(r.error.message);ui.accErr=true;}else{ui.recovery=false;ui.accMsg='';toast('Mot de passe modifié');}break;}
+   case 'cloudsave':{const ok=await cloudPush();toast(ok?'Sauvegardé dans le cloud':'Sauvegarde impossible pour le moment');break;}
+   case 'logout':{const ok=await cloudPush();if(!ok){ui.accMsg="La dernière sauvegarde n'a pas pu être envoyée. Reconnecte-toi à internet avant de te déconnecter pour ne rien perdre.";ui.accErr=true;break;}
+     await SB.auth.signOut();S=freshS();PHOTOS=null;ui.draft={};ui.accTab='login';try{localStorage.removeItem('roseRoutine');localStorage.removeItem('roseRoutinePhotos')}catch(e){}toast('Déconnectée. Tes données sont en sécurité dans ton compte.');break;}
+   case 'clouddel':{await SB.from('motema_photos').delete().eq('user_id',SBUSER.id);const r=await SB.from('motema_state').delete().eq('user_id',SBUSER.id);ui.confirm=null;
+     toast(r.error?'Suppression impossible pour le moment':'Données supprimées du cloud');if(!r.error){await SB.auth.signOut();S.meta.syncUser=null;cacheLocal();}break;}
    case 'delextra':ensureLog(ds.dk).extra.splice(+ds.i,1);mark('logs',ds.dk);break;
    case 'wk':{if(ds.n==='0'){ui.week=null;ui.day=null;}else{ui.week=dkey(addD(pkey(wkCur()),7*+ds.n));ui.day=0;}break;}
    case 'day':ui.day=+ds.v;ui.swap=null;break;

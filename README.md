@@ -6,7 +6,7 @@ Application web d'accompagnement au quotidien pour une prise de masse musculaire
 
 ## Fonctionnalités
 
-- **Aujourd'hui** : planning de la journée selon tes horaires, rappels, suivi des calories et macros, eau, pas, sommeil, énergie et récupération.
+- **Aujourd'hui** : parole biblique et citation girlie du jour, planning de la journée selon tes horaires, rappels, suivi des calories et macros, eau, pas, sommeil, énergie et récupération.
 - **Repas** : besoins calculés (Mifflin-St Jeor + surplus), menus de la semaine avec portions personnalisées, alternatives, adaptation jours de séance / repos.
 - **Courses** : liste générée depuis le menu, classée par rayon, quantités au paquet, coût estimé et budget, remplacement des produits indisponibles, prix modifiables.
 - **Sport** : programme Motema (4 séances, priorité fessiers & jambes) ou **ton propre programme** (séances, exercices, séries, reps, repos et jours au choix, exercices personnalisés), suivi des charges, progression conseillée, minuteur de repos.
@@ -21,8 +21,12 @@ Application web d'accompagnement au quotidien pour une prise de masse musculaire
 
 Ouvre `index.html` dans un navigateur ou publie le dépôt avec GitHub Pages. Sur téléphone, utilise « Ajouter à l'écran d'accueil » pour l'installer comme une app.
 
+## Compte et sauvegarde cloud
+
+Dans **Profil → Mon compte**, chaque utilisatrice peut créer un compte (e-mail + mot de passe). Ses données et photos sont alors sauvegardées automatiquement dans le cloud (Supabase, hébergé à Paris) et elle les retrouve sur tous ses appareils en se connectant. Chaque compte ne peut lire que ses propres données (Row Level Security).
+
 ## Données
 
-Les données sont enregistrées **dans le navigateur de chaque personne** (localStorage), sur son appareil uniquement. Rien n'est envoyé à un serveur. Pour changer d'appareil ou ne rien perdre, utilise **Profil → Mes données → Télécharger une sauvegarde**, puis « Restaurer une sauvegarde ».
+Sans compte, les données restent **dans le navigateur de chaque personne** (localStorage), sur son appareil uniquement. Avec un compte, elles sont aussi sauvegardées dans le cloud. Pour changer d'appareil ou ne rien perdre, utilise **Profil → Mes données → Télécharger une sauvegarde**, puis « Restaurer une sauvegarde ».
 
 Les prix des aliments sont des estimations indicatives et modifiables dans l'app.
