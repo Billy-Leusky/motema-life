@@ -131,6 +131,9 @@ textarea{resize:vertical}
 .pex .full{grid-column:1/-1}
 .pex input,.pex select{padding:7px 8px}
 .pex .acts{grid-column:1/-1;display:flex;gap:14px;justify-content:flex-end}
+.sug{display:grid;gap:10px;margin-top:12px;padding:12px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--rose) 35%,transparent);background:color-mix(in srgb,var(--rose) 4%,var(--surface))}
+.sugchip{cursor:pointer;background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rose) 30%,transparent);color:var(--rose-deep)}
+.sugchip:hover{background:color-mix(in srgb,var(--rose) 12%,var(--surface))}
 .dayrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 .badge{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
@@ -499,7 +502,30 @@ const SESSIONS={
  D:{n:'Full body & posture',k:'Dos · fessiers · gainage',stretch:'stretchUp',ex:[['sumo',3,6,8,150],['pushup',3,8,12,90],['srow',3,10,12,90],['hyper',3,12,15,60],['face',3,15,20,60],['splank',3,20,40,45],['pallof',3,10,12,45]]}
 };
 const BUILTIN=new Set(Object.keys(SESSIONS)),BUILTIN_EX=new Set(Object.keys(EX));
-const FOCUS=['Bas du corps','Haut du corps','Full body','Gainage & cardio','Autre'];
+const FOCUS=['Fessiers','Bas du corps','Haut du corps','Dos & bras','Full body','Gainage & cardio','Autre'];
+const LOWER=['Fessiers','Bas du corps'];
+const TPL={'Fessiers':['hip','rdl','bulg','abd','kick','hyper','plank'],'Bas du corps':['squat','hip','rdl','press','lcurl','abd','plank'],
+ 'Haut du corps':['lat','incl','row','lraise','curl','tri','face'],'Dos & bras':['lat','srow','row','face','curl','tri','deadbug'],
+ 'Full body':['squat','hip','incl','srow','rdl','lraise','plank'],'Gainage & cardio':['plank','deadbug','splank','pallof','rcrunch'],'Autre':['hip','squat','lat','incl','plank']};
+const HOME={hip:'bridge',rdl:'rdlh',abd:'clam',kick:'kickel',lat:'latband',incl:'floor',tri:'dips',squat:'goblet',press:'goblet',lcurl:'slcurl',sumo:'sumoh',srow:'row',face:'reardelt',pallof:'deadbug',hyper:'fente'};
+const isCore=id=>/abdominale|Obliques/.test(EX[id]?.m||'');
+function presc(id){const E=EX[id]||{};let r;
+  if(E.time)r=[3,30,45,45];else if(isCore(id))r=[3,10,12,45];
+  else if(['squat','rdl','sumo','press','goblet','rdlh','sumoh'].includes(id))r=[4,6,10,150];
+  else if(['hip','bridge'].includes(id))r=[4,8,12,120];
+  else if(['bulg','fente','step','hipu','lat','incl','row','srow','floor','latband','pushup','hyper','dips'].includes(id))r=[3,8,12,90];
+  else r=[3,12,15,60];
+  if(S.profile.level==='debut')r[0]=Math.min(r[0],3);return [id,...r];}
+function tplFor(k){const base=TPL[k]||TPL.Autre;const out=[];base.forEach(id=>{const x=S.profile.equip==='home'&&HOME[id]?HOME[id]:id;if(EX[x]&&!out.includes(x))out.push(x)});return out;}
+function zoneOk(id,k){const E=EX[id];if(!E)return false;if(k==='Gainage & cardio')return isCore(id);if(LOWER.includes(k))return !!E.low&&!isCore(id);if(k==='Haut du corps'||k==='Dos & bras')return !E.low&&!isCore(id);return true;}
+function sugBlock(sid,se){const have=new Set(se.ex.map(e=>e[0]));const miss=tplFor(se.k).filter(x=>!have.has(x));
+  const more=Object.keys(EX).filter(id=>!have.has(id)&&!miss.includes(id)&&zoneOk(id,se.k)&&(S.profile.equip!=='home'||!HOME[id])).sort((a,b)=>EX[a].n.localeCompare(EX[b].n,'fr'));
+  const chip=id=>`<button class="chip sugchip" data-act="psug" data-sid="${sid}" data-id="${id}" title="${esc(EX[id].m)}">+ ${esc(EX[id].n)}</button>`;
+  return `<div class="sug"><div class="row between"><p class="small"><b>Exercices suggérés</b> <span class="muted">· séance ${esc(se.k.toLowerCase())}${S.profile.equip==='home'?', à la maison':''}</span></p>
+    ${se.ex.length&&miss.length<tplFor(se.k).length?(ui.confirm==='prep|'+sid?`<span class="row small" style="gap:10px"><button class="link" data-act="preplace" data-sid="${sid}">Oui, remplacer</button><button class="link" data-act="confirm" data-v="">Annuler</button></span>`:`<button class="link small" data-act="confirm" data-v="prep|${sid}">Remplacer par la séance type</button>`):''}</div>
+    ${miss.length?`<div class="row" style="gap:6px">${miss.map(chip).join('')}</div>${miss.length>1?`<button class="btn sm" style="justify-self:start" data-act="pauto" data-sid="${sid}">Ajouter les ${miss.length} exercices suggérés</button>`:''}`:'<p class="small muted">Tous les exercices de la séance type sont déjà dans ta séance.</p>'}
+    ${more.length?`<details><summary class="small">Autres idées pour cette séance (${more.length})</summary><div class="row" style="gap:6px;margin-top:8px">${more.map(chip).join('')}</div></details>`:''}
+    <p class="small muted">Séries, répétitions et repos sont proposés selon l'exercice${S.profile.level==='debut'?' et ton niveau débutante':''}. Tu peux tout ajuster.</p></div>`;}
 function syncProgram(){
   Object.keys(SESSIONS).forEach(k=>{if(!BUILTIN.has(k))delete SESSIONS[k]});Object.assign(SESSIONS,S.my.sessions||{});
   Object.keys(EX).forEach(k=>{if(!BUILTIN_EX.has(k))delete EX[k]});Object.assign(EX,S.my.ex||{});
@@ -554,7 +580,7 @@ const NAV=[
 /* ============ STATE ============ */
 const DEFAULT_PROFILE={setup:false,name:'',age:25,height:165,weight:58,activity:1.45,surplus:250,kcalAdjust:0,budget:70,level:'inter',
  trainDays:[0,1,3,5],workDays:[0,1,2,3,4],wake:'07:00',bed:'23:00',workStart:'09:00',workEnd:'17:30',lunch:'12:30',trainTime:'18:30',stepsGoal:7000,
- rem:{water:true,move:true,meals:true,routine:true},theme:'auto',veggie:false,goalWeight:null,cycleOn:false,cycleLen:28,periodLen:5,notif:false};
+ rem:{water:true,move:true,meals:true,routine:true},theme:'auto',veggie:false,goalWeight:null,cycleOn:false,cycleLen:28,periodLen:5,notif:false,equip:'gym'};
 const freshS=()=>({profile:{...DEFAULT_PROFILE,rem:{...DEFAULT_PROFILE.rem},trainDays:[...DEFAULT_PROFILE.trainDays],workDays:[...DEFAULT_PROFILE.workDays]},shop:{checked:{},pantry:{huile:true,soja:true},excluded:{},prices:{}},my:{foods:{},exSwap:{},banned:{},sessions:{},ex:{},program:{on:false,days:[null,null,null,null,null,null,null]},motemaDays:null},plans:{},logs:{},training:{},body:{weights:[],measures:[],periods:[]},meta:{at:0,syncUser:null,syncedAt:0}});
 let S=freshS();
 const STANDALONE=!window.claude;const INIT_THEME=document.documentElement.getAttribute('data-theme');
@@ -968,7 +994,7 @@ V.sport=()=>{
   if(ui.stab==='prog')return head+progEditor();
   if(!Sx)return head+`<div class="empty"><b>Aucune séance dans ton programme</b><span class="small">Crée tes séances et place-les sur tes jours d'entraînement.</span><button class="btn sm" data-act="stab" data-v="prog">Programmer mes séances</button></div>`;
   const key=`${today}|${sid}`;const saved=S.training[key];const draft=ui.draft[sid]||(ui.draft[sid]={});
-  const lastLower=trainingList().filter(t=>SESSIONS[t.s]?.k==='Bas du corps').pop();
+  const lastLower=trainingList().filter(t=>LOWER.includes(SESSIONS[t.s]?.k)).pop();
   const hoursSince=lastLower?(Date.now()-pkey(lastLower.d).getTime())/36e5:999;
   return `
   ${head}
@@ -978,7 +1004,7 @@ V.sport=()=>{
   <div class="grid g2" style="align-items:start">
    <div class="stack">
     ${saved?tip(`${esc(sShort(sid))} enregistrée aujourd'hui. Tu peux corriger et ré-enregistrer.`,'good'):''}
-    ${Sx.k==='Bas du corps'&&hoursSince<44&&!saved?tip(`Ta dernière séance bas du corps date de moins de 48 h. Si tes jambes sont encore courbaturées (≥ 4/5), fais plutôt la séance B ou décale.`,'warn'):''}
+    ${LOWER.includes(Sx.k)&&hoursSince<44&&!saved?tip(`Ta dernière séance bas du corps date de moins de 48 h. Si tes jambes sont encore courbaturées (≥ 4/5), fais plutôt la séance B ou décale.`,'warn'):''}
     ${Sx.ex.map((spec0,ei)=>{const orig=spec0[0];const spec=[S.my.exSwap[orig]||orig,...spec0.slice(1)];const [id,,rmin,rmax,rest]=spec;const E=EX[id];const nS=BUILTIN.has(sid)?setsFor(spec):spec[1];const sg=suggest(id,spec);const last=lastPerf(id,today);
      const d=draft[id]||(draft[id]=Array.from({length:nS},(_,i)=>saved?.ex[id]?.[i]?[...saved.ex[id][i]]:[sg.w,'']));
      return `<article class="ex"><div class="row between" style="align-items:flex-start"><div style="min-width:0;flex:1"><p class="eyebrow">${ei+1}. ${esc(E.m)}</p><h3>${esc(E.n)}</h3></div><button class="btn ghost sm" data-act="rest" data-s="${rest}" data-n="${esc(E.n)}">Repos ${rest>=60?Math.floor(rest/60)+' min'+(rest%60?' '+rest%60:''):rest+' s'}</button></div>
@@ -1017,6 +1043,7 @@ function progEditor(){
     <button class="opt ${!on?'on':''}" data-act="progmode" data-v="motema"><span style="flex:1"><b>Programme Motema</b><br><span class="small muted">4 séances prêtes, priorité fessiers & jambes, avec progression conseillée</span></span></button>
     <button class="opt ${on?'on':''}" data-act="progmode" data-v="mine"><span style="flex:1"><b>Mon propre programme</b><br><span class="small muted">Tes séances, tes exercices, tes séries, sur les jours de ton choix</span></span></button>
    </div></div>`;
+  h+=`<div class="card" style="margin-bottom:14px"><div class="row between"><div><h3>Où t'entraînes-tu ?</h3><p class="small muted">Les exercices suggérés s'adaptent à ton matériel.</p></div>${seg([['gym','Salle de sport'],['home','Maison']],S.profile.equip||'gym','equip')}</div></div>`;
   if(!on&&!ss.length)return h+`<div class="card soft"><h3>Tu as déjà un programme ?</h3><p class="small" style="margin-top:6px">Recopie-le ici : nom de chaque séance, exercices, séries, répétitions et temps de repos, puis choisis tes jours. L'app suivra ensuite tes charges et te proposera quand augmenter.</p>
     <div class="row" style="margin-top:12px"><button class="btn sm" data-act="progstart" data-v="empty">Créer mon programme</button><button class="btn ghost sm" data-act="progstart" data-v="copy">Partir du programme Motema et le modifier</button></div></div>`;
   if(!on)return h+`<div class="card soft"><p class="small">Ton programme personnalisé (${ss.length} séance${ss.length>1?'s':''}) est enregistré mais pas actif. Choisis « Mon propre programme » pour le suivre.</p></div>`;
@@ -1033,9 +1060,11 @@ function progEditor(){
       <label class="f">${EX[e[0]]?.time?'Sec. max':'Reps max'}<input id="pr2_${sid}_${i}" type="number" min="1" max="300" value="${e[3]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="3"></label>
       <label class="f">Repos (s)<input id="pt_${sid}_${i}" type="number" min="0" max="600" step="15" value="${e[4]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="4"></label>
       <div class="acts small">${i>0?`<button class="link" data-act="pexmove" data-sid="${sid}" data-i="${i}" data-d="-1">Monter</button>`:''}${i<se.ex.length-1?`<button class="link" data-act="pexmove" data-sid="${sid}" data-i="${i}" data-d="1">Descendre</button>`:''}<button class="link" data-act="pexdel" data-sid="${sid}" data-i="${i}">Retirer</button></div></div>`).join('')||'<p class="small muted">Aucun exercice pour l\'instant.</p>'}</div>
+    ${sugBlock(sid,se)}
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="pexadd" data-sid="${sid}">+ Ajouter un exercice</button><button class="btn ghost sm" data-act="pdup" data-sid="${sid}">Dupliquer</button>
      ${ui.confirm==='pdel|'+sid?`<button class="btn danger sm" data-act="pdel" data-sid="${sid}">Supprimer la séance</button><button class="link" data-act="confirm" data-v="">Annuler</button>`:`<button class="link" data-act="confirm" data-v="pdel|${sid}">Supprimer</button>`}</div></section>`).join('')}</div>
-   <div class="row" style="margin:14px 0"><button class="btn" data-act="padd">+ Nouvelle séance</button></div>
+   <div class="card" style="margin:14px 0"><h3>Ajouter une séance</h3><p class="small muted" style="margin-top:4px">Choisis le type de séance : elle est créée avec des exercices adaptés, que tu peux modifier.</p>
+    <div class="row" style="gap:8px;margin-top:10px">${FOCUS.filter(f=>f!=='Autre').map(f=>`<button class="btn ghost sm" data-act="padd" data-k="${f}">+ ${f}</button>`).join('')}<button class="btn ghost sm" data-act="padd" data-k="Autre">+ Séance vide</button></div></div>
    <div class="card"><h2>Un exercice manque à la liste ?</h2><p class="small muted" style="margin-top:4px">Crée-le une fois, il sera disponible dans toutes tes séances.</p>
     <div class="fgrid" style="margin-top:10px"><label class="f">Nom<input id="nx_n" type="text" maxlength="60" placeholder="ex. Abduction à la poulie"></label>
      <label class="f">Muscles<input id="nx_m" type="text" maxlength="40" placeholder="ex. Fessiers"></label>
@@ -1306,9 +1335,14 @@ document.addEventListener('click',async e=>{
    case 'progstart':{const P=S.my.program;S.my.motemaDays=[...S.profile.trainDays];
      if(ds.v==='copy'){const map={};[...BUILTIN].forEach((k,n)=>{const id='c'+(Date.now()+n).toString(36);const B=SESSIONS[k];map[k]=id;S.my.sessions[id]={n:B.n,k:B.k,stretch:B.stretch,ex:B.ex.map(e=>[S.my.exSwap[e[0]]||e[0],...e.slice(1)])}});
        P.days=[0,1,2,3,4,5,6].map(i=>{const x=sessionFor(dkey(addD(monday(new Date()),i)));return x?map[x]:null});}
-     else{const id='c'+Date.now().toString(36);S.my.sessions[id]={n:'Séance 1',k:'Bas du corps',stretch:'stretchLow',ex:[['hip',4,8,12,120]]};P.days=[null,null,null,null,null,null,null];P.days[S.profile.trainDays[0]??0]=id;}
+     else{const id='c'+Date.now().toString(36);S.my.sessions[id]={n:'Fessiers',k:'Fessiers',stretch:'stretchLow',ex:tplFor('Fessiers').map(presc)};P.days=[null,null,null,null,null,null,null];P.days[S.profile.trainDays[0]??0]=id;}
      P.on=true;ui.session=null;ui.draft={};syncProgram();mark('profile');toast('Programme créé : modifie-le comme tu veux');break;}
-   case 'padd':{const id='c'+Date.now().toString(36);const n=Object.keys(S.my.sessions).length+1;S.my.sessions[id]={n:'Séance '+n,k:'Full body',stretch:'stretchUp',ex:[['squat',3,8,12,90]]};mark('profile');break;}
+   case 'padd':{const id='c'+Date.now().toString(36);const k=ds.k||'Full body';const n=Object.keys(S.my.sessions).length+1;
+     S.my.sessions[id]={n:k==='Autre'?'Séance '+n:k,k,stretch:LOWER.includes(k)?'stretchLow':'stretchUp',ex:k==='Autre'?[]:tplFor(k).map(presc)};mark('profile');toast(k==='Autre'?'Séance vide créée':`Séance ${k.toLowerCase()} créée avec ${S.my.sessions[id].ex.length} exercices`);break;}
+   case 'psug':{const se=S.my.sessions[ds.sid];if(!se||se.ex.some(e=>e[0]===ds.id))return;se.ex.push(presc(ds.id));delete ui.draft[ds.sid];mark('profile');break;}
+   case 'pauto':{const se=S.my.sessions[ds.sid];const have=new Set(se.ex.map(e=>e[0]));const add=tplFor(se.k).filter(x=>!have.has(x));add.forEach(x=>se.ex.push(presc(x)));delete ui.draft[ds.sid];mark('profile');toast(`${add.length} exercices ajoutés`);break;}
+   case 'preplace':{const se=S.my.sessions[ds.sid];se.ex=tplFor(se.k).map(presc);ui.confirm=null;delete ui.draft[ds.sid];mark('profile');toast('Séance type appliquée');break;}
+   case 'equip':S.profile.equip=ds.v;mark('profile');break;
    case 'pdup':{const o=S.my.sessions[ds.sid];const id='c'+Date.now().toString(36);S.my.sessions[id]={...o,n:o.n+' (copie)',ex:o.ex.map(e=>[...e])};mark('profile');break;}
    case 'pdel':{delete S.my.sessions[ds.sid];S.my.program.days=S.my.program.days.map(x=>x===ds.sid?null:x);ui.confirm=null;ui.session=null;mark('profile');toast('Séance supprimée');break;}
    case 'pexadd':{S.my.sessions[ds.sid].ex.push(['squat',3,8,12,90]);delete ui.draft[ds.sid];mark('profile');break;}
@@ -1393,7 +1427,7 @@ document.addEventListener('change',e=>{
    case 'import':importData(el);return;
    case 'pf':{let v=el.value;if(ds.num)v=el.value===''&&ds.k==='goalWeight'?null:parseFloat(v);if(ds.num&&v!==null&&!isFinite(v))return;S.profile[ds.k]=v;if(ui.route==='profil')S.profile.setup=true;mark('profile');if(ds.norender)return;break;}
    case 'pday':{S.my.program.days[+ds.i]=el.value||null;syncProgram();mark('profile');break;}
-   case 'pe':{const se=S.my.sessions[ds.sid];if(!se)return;if(ds.f==='n'){se.n=el.value.trim().slice(0,60)||'Séance';}else{se.k=el.value;se.stretch=el.value==='Bas du corps'?'stretchLow':'stretchUp';}mark('profile');break;}
+   case 'pe':{const se=S.my.sessions[ds.sid];if(!se)return;if(ds.f==='n'){se.n=el.value.trim().slice(0,60)||'Séance';}else{se.k=el.value;se.stretch=LOWER.includes(el.value)?'stretchLow':'stretchUp';if(se.ex.length<=1&&el.value!=='Autre'){se.ex=tplFor(el.value).map(presc);delete ui.draft[ds.sid];toast('Exercices suggérés ajoutés à ta séance');}}mark('profile');break;}
    case 'pex':{const e=S.my.sessions[ds.sid]?.ex[+ds.i];if(!e)return;const f=+ds.f;
      if(f===0){e[0]=el.value;const E=EX[el.value];if(E?.time&&e[3]<20){e[2]=30;e[3]=45}}else{const lim=[0,[1,10],[1,300],[1,300],[0,600]][f];let v=Math.round(+el.value);if(!isFinite(v))return;e[f]=clamp(v,lim[0],lim[1]);}
      if(e[2]>e[3]){if(f===2)e[3]=e[2];else e[2]=e[3];}delete ui.draft[ds.sid];mark('profile');break;}
