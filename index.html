@@ -504,8 +504,8 @@ const SESSIONS={
 const BUILTIN=new Set(Object.keys(SESSIONS)),BUILTIN_EX=new Set(Object.keys(EX));
 const FOCUS=['Fessiers','Bas du corps','Haut du corps','Dos & bras','Full body','Gainage & cardio','Autre'];
 const LOWER=['Fessiers','Bas du corps'];
-const TPL={'Fessiers':['hip','rdl','bulg','abd','kick','hyper','plank'],'Bas du corps':['squat','hip','rdl','press','lcurl','abd','plank'],
- 'Haut du corps':['lat','incl','row','lraise','curl','tri','face'],'Dos & bras':['lat','srow','row','face','curl','tri','deadbug'],
+const TPL={'Fessiers':['hip','rdl','bulg','abd','kick','hyper'],'Bas du corps':['squat','hip','rdl','press','lcurl','abd'],
+ 'Haut du corps':['lat','incl','row','lraise','curl','tri','face'],'Dos & bras':['lat','srow','row','face','curl','tri','hammer'],
  'Full body':['squat','hip','incl','srow','rdl','lraise','plank'],'Gainage & cardio':['plank','deadbug','splank','pallof','rcrunch'],'Autre':['hip','squat','lat','incl','plank']};
 const HOME={hip:'bridge',rdl:'rdlh',abd:'clam',kick:'kickel',lat:'latband',incl:'floor',tri:'dips',squat:'goblet',press:'goblet',lcurl:'slcurl',sumo:'sumoh',srow:'row',face:'reardelt',pallof:'deadbug',hyper:'fente'};
 const isCore=id=>/abdominale|Obliques/.test(EX[id]?.m||'');
@@ -517,7 +517,17 @@ function presc(id){const E=EX[id]||{};let r;
   else r=[3,12,15,60];
   if(S.profile.level==='debut')r[0]=Math.min(r[0],3);return [id,...r];}
 function tplFor(k){const base=TPL[k]||TPL.Autre;const out=[];base.forEach(id=>{const x=S.profile.equip==='home'&&HOME[id]?HOME[id]:id;if(EX[x]&&!out.includes(x))out.push(x)});return out;}
-function zoneOk(id,k){const E=EX[id];if(!E)return false;if(k==='Gainage & cardio')return isCore(id);if(LOWER.includes(k))return !!E.low&&!isCore(id);if(k==='Haut du corps'||k==='Dos & bras')return !E.low&&!isCore(id);return true;}
+const ZONES={
+ glute:new Set(['hip','rdl','bulg','abd','kick','hipu','step','sumo','hyper','bridge','rdlh','fente','clam','kickel','sumoh']),
+ lower:new Set(['hip','rdl','bulg','abd','kick','hipu','step','sumo','hyper','bridge','rdlh','fente','clam','kickel','sumoh','squat','press','lcurl','goblet','slcurl']),
+ upper:new Set(['lat','incl','row','lraise','curl','tri','srow','face','pushup','floor','latband','lraiseb','hammer','dips','reardelt']),
+ backarms:new Set(['lat','row','srow','face','latband','reardelt','curl','hammer','tri','dips']),
+ core:new Set(['plank','deadbug','rcrunch','splank','pallof'])};
+const exZone=id=>{const E=EX[id];if(!E)return null;if(E.z)return E.z;if(BUILTIN_EX.has(id))return ZONES.core.has(id)?'core':ZONES.lower.has(id)?'low':'up';return E.low?'low':'up';};
+function zoneOk(id,k){if(!EX[id])return false;const custom=!BUILTIN_EX.has(id),z=exZone(id);
+  switch(k){case 'Fessiers':return custom?z==='low':ZONES.glute.has(id);case 'Bas du corps':return custom?z==='low':ZONES.lower.has(id);
+   case 'Haut du corps':return custom?z==='up':ZONES.upper.has(id);case 'Dos & bras':return custom?z==='up':ZONES.backarms.has(id);
+   case 'Gainage & cardio':return custom?z==='core':ZONES.core.has(id);default:return true;}}
 function sugBlock(sid,se){const have=new Set(se.ex.map(e=>e[0]));const miss=tplFor(se.k).filter(x=>!have.has(x));
   const more=Object.keys(EX).filter(id=>!have.has(id)&&!miss.includes(id)&&zoneOk(id,se.k)&&(S.profile.equip!=='home'||!HOME[id])).sort((a,b)=>EX[a].n.localeCompare(EX[b].n,'fr'));
   const chip=id=>`<button class="chip sugchip" data-act="psug" data-sid="${sid}" data-id="${id}" title="${esc(EX[id].m)}">+ ${esc(EX[id].n)}</button>`;
@@ -1036,7 +1046,7 @@ V.sport=()=>{
 
 function progEditor(){
   const P=S.my.program,on=P.on,ss=Object.entries(S.my.sessions);
-  const exOpts=sel=>Object.entries(EX).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([id,E])=>`<option value="${id}" ${id===sel?'selected':''}>${esc(E.n)}${E.time?' (durée)':''}</option>`).join('');
+  const exOpts=(sel,k)=>Object.entries(EX).filter(([id])=>id===sel||zoneOk(id,k)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([id,E])=>`<option value="${id}" ${id===sel?'selected':''}>${esc(E.n)}${E.time?' (durée)':''}${zoneOk(id,k)?'':' · autre zone'}</option>`).join('');
   const myEx=Object.entries(S.my.ex);
   let h=`<div class="card" style="margin-bottom:14px"><h2>Quel programme suivre ?</h2>
    <div class="grid g2" style="margin-top:10px">
@@ -1054,7 +1064,7 @@ function progEditor(){
      <label class="f">Nom de la séance<input id="pn_${sid}" type="text" maxlength="60" value="${esc(se.n)}" data-act="pe" data-sid="${sid}" data-f="n"></label>
      <label class="f">Zone travaillée<select id="pk_${sid}" data-act="pe" data-sid="${sid}" data-f="k">${FOCUS.map(f=>`<option ${se.k===f?'selected':''}>${f}</option>`).join('')}</select></label></div>
     <div class="stack" style="margin-top:12px">${se.ex.map((e,i)=>`<div class="pex">
-      <label class="f full">Exercice ${i+1}<select id="px_${sid}_${i}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="0">${exOpts(e[0])}</select></label>
+      <label class="f full">Exercice ${i+1}${zoneOk(e[0],se.k)?'':` <span style="color:var(--amber)">· hors zone « ${esc(se.k.toLowerCase())} »</span>`}<select id="px_${sid}_${i}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="0">${exOpts(e[0],se.k)}</select></label>
       <label class="f">Séries<input id="ps_${sid}_${i}" type="number" min="1" max="10" value="${e[1]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="1"></label>
       <label class="f">${EX[e[0]]?.time?'Sec. min':'Reps min'}<input id="pr1_${sid}_${i}" type="number" min="1" max="300" value="${e[2]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="2"></label>
       <label class="f">${EX[e[0]]?.time?'Sec. max':'Reps max'}<input id="pr2_${sid}_${i}" type="number" min="1" max="300" value="${e[3]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="3"></label>
@@ -1069,7 +1079,7 @@ function progEditor(){
     <div class="fgrid" style="margin-top:10px"><label class="f">Nom<input id="nx_n" type="text" maxlength="60" placeholder="ex. Abduction à la poulie"></label>
      <label class="f">Muscles<input id="nx_m" type="text" maxlength="40" placeholder="ex. Fessiers"></label>
      <label class="f">Type<select id="nx_t"><option value="load">Avec charge (kg)</option><option value="bw">Poids du corps / élastique</option><option value="time">Durée (secondes)</option></select></label>
-     <label class="f">Zone<select id="nx_z"><option value="low">Bas du corps</option><option value="up">Haut du corps / abdos</option></select></label></div>
+     <label class="f">Zone<select id="nx_z"><option value="low">Bas du corps / fessiers</option><option value="up">Haut du corps / dos / bras</option><option value="core">Abdos / gainage</option></select></label></div>
     <label class="f" style="margin-top:10px">Conseil d'exécution (facultatif)<input id="nx_tip" type="text" maxlength="140"></label>
     <button class="btn sm" style="margin-top:10px" data-act="newex">Créer l'exercice</button>
     ${myEx.length?`<div class="list" style="margin-top:12px">${myEx.map(([id,E])=>`<div class="li small"><span class="grow">${esc(E.n)} · ${esc(E.m)}</span><button class="link" data-act="delex" data-id="${id}">Supprimer</button></div>`).join('')}</div>`:''}</div>`;
@@ -1345,11 +1355,12 @@ document.addEventListener('click',async e=>{
    case 'equip':S.profile.equip=ds.v;mark('profile');break;
    case 'pdup':{const o=S.my.sessions[ds.sid];const id='c'+Date.now().toString(36);S.my.sessions[id]={...o,n:o.n+' (copie)',ex:o.ex.map(e=>[...e])};mark('profile');break;}
    case 'pdel':{delete S.my.sessions[ds.sid];S.my.program.days=S.my.program.days.map(x=>x===ds.sid?null:x);ui.confirm=null;ui.session=null;mark('profile');toast('Séance supprimée');break;}
-   case 'pexadd':{S.my.sessions[ds.sid].ex.push(['squat',3,8,12,90]);delete ui.draft[ds.sid];mark('profile');break;}
+   case 'pexadd':{const se=S.my.sessions[ds.sid];const have=new Set(se.ex.map(e=>e[0]));
+     const nx=tplFor(se.k).find(x=>!have.has(x))||Object.keys(EX).find(x=>zoneOk(x,se.k)&&!have.has(x)&&(S.profile.equip!=='home'||!HOME[x]))||Object.keys(EX).find(x=>zoneOk(x,se.k))||'squat';se.ex.push(presc(nx));delete ui.draft[ds.sid];mark('profile');break;}
    case 'pexdel':{S.my.sessions[ds.sid].ex.splice(+ds.i,1);delete ui.draft[ds.sid];mark('profile');break;}
    case 'pexmove':{const a=S.my.sessions[ds.sid].ex,i=+ds.i,j=i+ +ds.d;[a[i],a[j]]=[a[j],a[i]];delete ui.draft[ds.sid];mark('profile');break;}
    case 'newex':{const n=$('#nx_n').value.trim();if(!n){toast("Donne un nom à l'exercice");return;}const t=$('#nx_t').value;const id='x'+Date.now().toString(36);
-     S.my.ex[id]={n,m:$('#nx_m').value.trim()||'Personnalisé',low:$('#nx_z').value==='low'?1:0,bw:t!=='load'?1:0,time:t==='time'?1:0,tip:$('#nx_tip').value.trim()};mark('profile');toast('Exercice créé : choisis-le dans une séance');break;}
+     S.my.ex[id]={n,m:$('#nx_m').value.trim()||'Personnalisé',low:$('#nx_z').value==='low'?1:0,z:$('#nx_z').value,bw:t!=='load'?1:0,time:t==='time'?1:0,tip:$('#nx_tip').value.trim()};mark('profile');toast('Exercice créé : choisis-le dans une séance');break;}
    case 'delex':{delete S.my.ex[ds.id];Object.values(S.my.sessions).forEach(se=>{se.ex=se.ex.filter(e=>e[0]!==ds.id)});ui.draft={};mark('profile');break;}
    case 'qnext':ui.qoff=(ui.qoff||0)+1;break;
    case 'qcopy':{navigator.clipboard?.writeText(ds.t).then(()=>toast('Citation copiée'),()=>toast('Copie impossible ici'))??toast('Copie impossible ici');return;}
