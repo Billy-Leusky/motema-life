@@ -9,7 +9,7 @@ Application web d'accompagnement au quotidien pour une prise de masse musculaire
 - **Aujourd'hui** : planning de la journée selon tes horaires, rappels, suivi des calories et macros, eau, pas, sommeil, énergie et récupération.
 - **Repas** : besoins calculés (Mifflin-St Jeor + surplus), menus de la semaine avec portions personnalisées, alternatives, adaptation jours de séance / repos.
 - **Courses** : liste générée depuis le menu, classée par rayon, quantités au paquet, coût estimé et budget, remplacement des produits indisponibles, prix modifiables.
-- **Sport** : 4 séances (priorité fessiers & jambes), séries / reps / repos, suivi des charges, progression conseillée, minuteur de repos.
+- **Sport** : programme Motema (4 séances, priorité fessiers & jambes) ou **ton propre programme** (séances, exercices, séries, reps, repos et jours au choix, exercices personnalisés), suivi des charges, progression conseillée, minuteur de repos.
 - **Mobilité** : routine du matin, étirements après séance, récupération jour off, minuteur guidé, calendrier de régularité.
 - **Progrès** : poids et poids objectif, mensurations, photos, performances, apports, bilan hebdomadaire ou mensuel avec ajustements recommandés, badges.
 - **Au quotidien** : navigation entre les jours pour compléter un oubli, humeur et journal, suivi du cycle menstruel (optionnel), recherche d'aliments, aliments perso et ajouts rapides.

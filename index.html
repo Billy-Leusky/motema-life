@@ -126,6 +126,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--rose);outline:none}
 .tip.warn{background:color-mix(in srgb,var(--amber) 15%,var(--surface))}
 .tip.good{background:color-mix(in srgb,var(--mint) 14%,var(--surface))}
 textarea{resize:vertical}
+.pex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border-radius:14px;background:var(--surface-2)}
+.pex .full{grid-column:1/-1}
+.pex input,.pex select{padding:7px 8px}
+.pex .acts{grid-column:1/-1;display:flex;gap:14px;justify-content:flex-end}
+.dayrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 .badge{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
 .badge .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--surface-2);color:var(--ink-soft)}
@@ -375,6 +380,17 @@ const SESSIONS={
  C:{n:'Quadriceps & fessiers',k:'Bas du corps',stretch:'stretchLow',ex:[['squat',4,6,10,150],['press',3,10,12,120],['hipu',3,10,12,60],['step',3,10,12,90],['lcurl',3,10,12,60],['rcrunch',3,10,15,45]]},
  D:{n:'Full body & posture',k:'Dos · fessiers · gainage',stretch:'stretchUp',ex:[['sumo',3,6,8,150],['pushup',3,8,12,90],['srow',3,10,12,90],['hyper',3,12,15,60],['face',3,15,20,60],['splank',3,20,40,45],['pallof',3,10,12,45]]}
 };
+const BUILTIN=new Set(Object.keys(SESSIONS)),BUILTIN_EX=new Set(Object.keys(EX));
+const FOCUS=['Bas du corps','Haut du corps','Full body','Gainage & cardio','Autre'];
+function syncProgram(){
+  Object.keys(SESSIONS).forEach(k=>{if(!BUILTIN.has(k))delete SESSIONS[k]});Object.assign(SESSIONS,S.my.sessions||{});
+  Object.keys(EX).forEach(k=>{if(!BUILTIN_EX.has(k))delete EX[k]});Object.assign(EX,S.my.ex||{});
+  Object.values(S.my.sessions||{}).forEach(se=>{se.ex=se.ex.filter(e=>EX[e[0]])});
+  const P=S.my.program;if(P&&P.on){const td=[];P.days.forEach((x,i)=>{if(x&&SESSIONS[x])td.push(i)});S.profile.trainDays=td;}
+}
+const sShort=sid=>!SESSIONS[sid]?'Séance':BUILTIN.has(sid)?'Séance '+sid:SESSIONS[sid].n;
+const sTitle=sid=>!SESSIONS[sid]?'Séance':BUILTIN.has(sid)?`Séance ${sid} · ${SESSIONS[sid].n}`:SESSIONS[sid].n;
+const progOn=()=>!!S.my.program?.on;
 const MOB={
  morning:{n:'Réveil mobilité',when:'Chaque matin',steps:[['Chat-vache',60,'À 4 pattes, enroule puis creuse le dos en respirant lentement.'],['Rotation thoracique',60,'À 4 pattes, main derrière la tête, ouvre le coude vers le plafond. 30 s par côté.'],['Fente basse (fléchisseurs de hanche)',60,'Genou arrière au sol, bascule le bassin vers l\'avant. 30 s par côté.'],['90/90 des hanches',60,'Assise, jambes à 90°, bascule les genoux d\'un côté à l\'autre.'],['Squat profond tenu',45,'Talons au sol, coudes poussent les genoux, dos long.'],['Cercles d\'épaules & bras',45,'Grands cercles lents vers l\'arrière, puis l\'avant.'],['Pont fessier',45,'Monte le bassin, tiens 2 s en haut, redescends vertèbre par vertèbre.'],['Ouverture pectoraux + menton rentré',45,'Mains derrière la tête, coudes ouverts, nuque longue.']]},
  stretchLow:{n:'Étirements bas du corps',when:'Après les séances A et C',steps:[['Pigeon (fessiers)',60,'30 s par côté, respiration profonde.'],['Ischios allongée avec serviette',60,'Jambe tendue vers le plafond, 30 s par côté.'],['Quadriceps debout',60,'Talon vers la fesse, genoux serrés. 30 s par côté.'],['Fente basse',60,'30 s par côté.'],['Papillon (adducteurs)',45,'Plantes de pieds jointes, dos droit.'],['Posture de l\'enfant',45,'Fesses sur les talons, bras devant.']]},
@@ -421,7 +437,7 @@ const NAV=[
 const DEFAULT_PROFILE={setup:false,name:'',age:25,height:165,weight:58,activity:1.45,surplus:250,kcalAdjust:0,budget:70,level:'inter',
  trainDays:[0,1,3,5],workDays:[0,1,2,3,4],wake:'07:00',bed:'23:00',workStart:'09:00',workEnd:'17:30',lunch:'12:30',trainTime:'18:30',stepsGoal:7000,
  rem:{water:true,move:true,meals:true,routine:true},theme:'auto',veggie:false,goalWeight:null,cycleOn:false,cycleLen:28,periodLen:5,notif:false};
-const freshS=()=>({profile:{...DEFAULT_PROFILE,rem:{...DEFAULT_PROFILE.rem},trainDays:[...DEFAULT_PROFILE.trainDays],workDays:[...DEFAULT_PROFILE.workDays]},shop:{checked:{},pantry:{huile:true,soja:true},excluded:{},prices:{}},my:{foods:{},exSwap:{},banned:{}},plans:{},logs:{},training:{},body:{weights:[],measures:[],periods:[]}});
+const freshS=()=>({profile:{...DEFAULT_PROFILE,rem:{...DEFAULT_PROFILE.rem},trainDays:[...DEFAULT_PROFILE.trainDays],workDays:[...DEFAULT_PROFILE.workDays]},shop:{checked:{},pantry:{huile:true,soja:true},excluded:{},prices:{}},my:{foods:{},exSwap:{},banned:{},sessions:{},ex:{},program:{on:false,days:[null,null,null,null,null,null,null]},motemaDays:null},plans:{},logs:{},training:{},body:{weights:[],measures:[],periods:[]}});
 let S=freshS();
 const STANDALONE=!window.claude;const INIT_THEME=document.documentElement.getAttribute('data-theme');
 let PHOTOS=null;
@@ -431,6 +447,7 @@ let timer=null, player=null;
 function ensureLog(dk){return S.logs[dk]||(S.logs[dk]={meals:{},extra:[],water:0,steps:null,sleep:{},energy:null,recov:null,mob:{}});}
 function isTrain(dk){return S.profile.trainDays.includes(dow(pkey(dk)));}
 function sessionFor(dk){
+  if(progOn()){const x=S.my.program.days[dow(pkey(dk))];return x&&SESSIONS[x]?x:null;}
   const td=[...S.profile.trainDays].sort((a,b)=>a-b);const i=td.indexOf(dow(pkey(dk)));if(i<0)return null;
   const cyc=td.length>=4?['A','B','C','D']:td.length===3?['A','B','C']:['A','B'];return cyc[i%cyc.length];
 }
@@ -511,7 +528,7 @@ function setsFor(spec){return S.profile.level==='debut'&&spec[1]>=4?spec[1]-1:sp
 let DB=null,UID=null,mode='loading';const dirty=new Set();let saveT=null,saving=false;
 function cacheLocal(){try{localStorage.setItem('roseRoutine',JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{const x=JSON.parse(localStorage.getItem('roseRoutine')||'null');if(x)merge(x)}catch(e){}}
-function merge(x){if(!x)return;['profile','shop','body','my'].forEach(k=>{if(x[k])S[k]={...S[k],...x[k]}});['plans','logs','training'].forEach(k=>{if(x[k])Object.assign(S[k],x[k])});S.profile={...DEFAULT_PROFILE,...S.profile,rem:{...DEFAULT_PROFILE.rem,...(S.profile.rem||{})}};}
+function merge(x){if(!x)return;['profile','shop','body','my'].forEach(k=>{if(x[k])S[k]={...S[k],...x[k]}});['plans','logs','training'].forEach(k=>{if(x[k])Object.assign(S[k],x[k])});if(!S.my.program)S.my.program={on:false,days:[null,null,null,null,null,null,null]};S.my.sessions=S.my.sessions||{};S.my.ex=S.my.ex||{};syncProgram();S.profile={...DEFAULT_PROFILE,...S.profile,rem:{...DEFAULT_PROFILE.rem,...(S.profile.rem||{})}};}
 function mark(kind,dk){const y=(dk||todayK()).slice(0,4);dirty.add(kind==='logs'||kind==='training'?`${kind}_${y}`:kind);cacheLocal();clearTimeout(saveT);saveT=setTimeout(flush,800);}
 function docData(name){
   if(name==='profile')return{profile:S.profile,shop:S.shop,my:S.my};
@@ -600,7 +617,7 @@ function timeline(dk){
   if(P.rem.move)add(toMin(P.lunch)+35,'Marche digestive','10 à 15 min dehors · bon pour tes pas',null,'move');
   const snackT=train?tt-75:(work?toMin(P.workEnd)-60:16*60+30);
   add(snackT,'Collation',RECIPES[plan.s].n+(train?' · carburant pour la séance':''),!!L.meals?.s,'meal');
-  if(train){add(tt,`Séance ${sid} · ${SESSIONS[sid].n}`,'Environ 60 min, échauffement compris',done,'train');add(tt+65,'Étirements',MOB[SESSIONS[sid].stretch].n+' · 6 min',!!L.mob?.stretch,'mob');}
+  if(train){add(tt,sTitle(sid),'Environ 60 min, échauffement compris',done,'train');add(tt+65,'Étirements',MOB[SESSIONS[sid].stretch].n+' · 6 min',!!L.mob?.stretch,'mob');}
   else{add(work?toMin(P.workEnd)+30:17*60+30,'Récupération active','Routine récup 15 min + marche 30 min',!!L.mob?.recovery,'mob');}
   const dinT=train?Math.max(tt+95,19*60+30):19*60+45;add(Math.min(dinT,bed-150),'Dîner',RECIPES[plan.d].n,!!L.meals?.d,'meal');
   add(bed-60,'Routine du soir','Écrans off, lumière douce, prépare tes affaires',null,'eve');
@@ -629,7 +646,7 @@ V.jour=()=>{
     <div class="row between" style="align-items:flex-start"><div><p class="eyebrow">${longDate(d)}</p><h1>${isToday?hello+(P.name?' '+esc(P.name):''):(dk<todayK()?'Jour passé':'Jour à venir')}</h1></div>
     <div class="row" style="gap:6px"><button class="btn ghost sm" data-act="jday" data-n="-1" aria-label="Jour précédent">‹</button>${!isToday?'<button class="btn ghost sm" data-act="jday" data-n="0">Aujourd\'hui</button>':''}<button class="btn ghost sm" data-act="jday" data-n="1" aria-label="Jour suivant">›</button></div></div>
     <div class="row">
-    ${T.train?`<span class="chip rose">Séance ${sid} · ${SESSIONS[sid].n}</span>`:`<span class="chip lilac">Jour de repos actif</span>`}${P.cycleOn&&cycleInfo(dk)?`<span class="chip">${PHASES[cycleInfo(dk).ph][0]} · J${cycleInfo(dk).day}</span>`:''}</div>
+    ${T.train?`<span class="chip rose">${esc(sTitle(sid))}</span>`:`<span class="chip lilac">Jour de repos actif</span>`}${P.cycleOn&&cycleInfo(dk)?`<span class="chip">${PHASES[cycleInfo(dk).ph][0]} · J${cycleInfo(dk).day}</span>`:''}</div>
     ${!isToday?`<div class="card" style="box-shadow:none"><b>${dk<todayK()?'Tu peux compléter ce que tu as oublié de noter.':'Voici ce qui est prévu ce jour-là.'}</b><p class="muted small">Repas, eau, pas, sommeil et humeur s'enregistrent pour le ${shortDate(dk)}.</p></div>`:nextI>=0?`<div class="card" style="box-shadow:none"><p class="eyebrow">${tl[nextI].t<=now?'Maintenant':'Ensuite · '+fromMin(tl[nextI].t)}</p><b style="font-size:1.1rem">${esc(tl[nextI].title)}</b><p class="muted small">${esc(tl[nextI].detail)}</p></div>`:`<div class="card" style="box-shadow:none"><b>Journée bouclée.</b><p class="muted small">Pense à noter ton sommeil demain matin.</p></div>`}
   </section>
   ${rem.length?`<div class="stack" style="margin-top:14px">${rem.slice(0,3).map(r=>tip(r,'warn')).join('')}</div>`:''}
@@ -664,7 +681,7 @@ V.jour=()=>{
       <div class="scale">${[1,2,3,4,5].map(n=>`<button class="${L.mood===n?'on':''}" data-act="mood" data-n="${n}" aria-label="Humeur : ${MOODS[n-1]}" title="${MOODS[n-1]}">${n}</button>`).join('')}</div>
       <textarea id="jnote" rows="3" data-act="note" style="margin-top:10px" placeholder="Comment tu te sens, ce qui a marché, ce qui a bloqué…">${esc(L.note||'')}</textarea></div>
     ${P.cycleOn?cycleCard(dk):''}
-    ${T.train?`<div class="card"><div class="card-h"><h3>Séance ${sid}</h3>${S.training[`${dk}|${sid}`]?'<span class="chip mint">Faite</span>':''}</div><p><b>${SESSIONS[sid].n}</b></p><p class="small muted">${SESSIONS[sid].ex.length} exercices · ${SESSIONS[sid].k}</p><a class="btn sm" style="margin-top:10px" href="#sport" data-act="gosession" data-sid="${sid}">Ouvrir la séance</a></div>`:''}
+    ${T.train?`<div class="card"><div class="card-h"><h3>${esc(sShort(sid))}</h3>${S.training[`${dk}|${sid}`]?'<span class="chip mint">Faite</span>':''}</div><p><b>${esc(SESSIONS[sid].n)}</b></p><p class="small muted">${SESSIONS[sid].ex.length} exercices · ${SESSIONS[sid].k}</p><a class="btn sm" style="margin-top:10px" href="#sport" data-act="gosession" data-sid="${sid}">Ouvrir la séance</a></div>`:''}
   </div>`;
 };
 function onboard(){const P=S.profile;
@@ -792,20 +809,25 @@ V.courses=()=>{
 V.sport=()=>{
   const today=todayK();const wk=monday(new Date());const P=S.profile;
   const week=[0,1,2,3,4,5,6].map(i=>{const dk=dkey(addD(wk,i));return{dk,i,sid:sessionFor(dk)}});
-  const sid=ui.session||sessionFor(today)||week.find(w=>w.sid&&w.dk>=today)?.sid||'A';const Sx=SESSIONS[sid];
+  const avail=progOn()?Object.keys(S.my.sessions):[...BUILTIN];
+  const sid=(ui.session&&SESSIONS[ui.session]&&avail.includes(ui.session)?ui.session:null)||sessionFor(today)||week.find(w=>w.sid&&w.dk>=today)?.sid||avail[0];const Sx=SESSIONS[sid];
+  const head=`<div class="page-head"><div><p class="eyebrow">Entraînement · ${P.level==='debut'?'niveau débutante':'niveau intermédiaire'}</p><h1>Mon programme</h1><p class="sub">${P.trainDays.length} séance${P.trainDays.length>1?'s':''} par semaine · ${progOn()?'mon programme personnalisé':'programme Motema, priorité fessiers & jambes'}</p></div></div>
+  <div style="margin-bottom:14px">${seg([['seance','Ma séance'],['prog','Programmer mes séances']],ui.stab||'seance','stab')}</div>`;
+  if(ui.stab==='prog')return head+progEditor();
+  if(!Sx)return head+`<div class="empty"><b>Aucune séance dans ton programme</b><span class="small">Crée tes séances et place-les sur tes jours d'entraînement.</span><button class="btn sm" data-act="stab" data-v="prog">Programmer mes séances</button></div>`;
   const key=`${today}|${sid}`;const saved=S.training[key];const draft=ui.draft[sid]||(ui.draft[sid]={});
-  const lastLower=trainingList().filter(t=>SESSIONS[t.s].k==='Bas du corps').pop();
+  const lastLower=trainingList().filter(t=>SESSIONS[t.s]?.k==='Bas du corps').pop();
   const hoursSince=lastLower?(Date.now()-pkey(lastLower.d).getTime())/36e5:999;
   return `
-  <div class="page-head"><div><p class="eyebrow">Entraînement · ${P.level==='debut'?'niveau débutante':'niveau intermédiaire'}</p><h1>Mon programme</h1><p class="sub">${P.trainDays.length} séances par semaine · priorité fessiers & jambes</p></div></div>
-  <div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Ma semaine</h2><a class="link" href="#profil">Changer mes jours</a></div>
-   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px">${week.map(w=>{const done=w.sid&&S.training[`${w.dk}|${w.sid}`];return `<button class="opt ${w.sid===sid&&w.dk===today?'on':''}" ${w.sid?`data-act="session" data-sid="${w.sid}"`:'disabled'} style="flex-direction:column;align-items:flex-start;gap:2px;${w.dk===today?'border-color:var(--rose)':''}"><span class="small muted">${DS[w.i]}${w.dk===today?' · aujourd\'hui':''}</span><b>${w.sid?'Séance '+w.sid:'Repos'}</b><span class="small">${w.sid?esc(SESSIONS[w.sid].n):'Récup & marche'}</span>${done?'<span class="chip mint">Faite</span>':''}</button>`}).join('')}</div></div>
-  <div style="margin-bottom:12px">${seg(Object.keys(SESSIONS).map(k=>[k,`${k} · ${SESSIONS[k].n}`]),sid,'session')}</div>
+  ${head}
+  <div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Ma semaine</h2><button class="link" data-act="stab" data-v="prog">${progOn()?'Modifier':'Changer'} mon programme</button></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px">${week.map(w=>{const done=w.sid&&S.training[`${w.dk}|${w.sid}`];return `<button class="opt ${w.sid===sid&&w.dk===today?'on':''}" ${w.sid?`data-act="session" data-sid="${w.sid}"`:'disabled'} style="flex-direction:column;align-items:flex-start;gap:2px;${w.dk===today?'border-color:var(--rose)':''}"><span class="small muted">${DS[w.i]}${w.dk===today?' · aujourd\'hui':''}</span><b>${w.sid?esc(sShort(w.sid)):'Repos'}</b><span class="small">${w.sid?esc(BUILTIN.has(w.sid)?SESSIONS[w.sid].n:SESSIONS[w.sid].k):'Récup & marche'}</span>${done?'<span class="chip mint">Faite</span>':''}</button>`}).join('')}</div></div>
+  <div style="margin-bottom:12px">${seg(avail.map(k=>[k,esc(BUILTIN.has(k)?`${k} · ${SESSIONS[k].n}`:SESSIONS[k].n)]),sid,'session')}</div>
   <div class="grid g2" style="align-items:start">
    <div class="stack">
-    ${saved?tip(`Séance ${sid} enregistrée aujourd'hui. Tu peux corriger et ré-enregistrer.`,'good'):''}
+    ${saved?tip(`${esc(sShort(sid))} enregistrée aujourd'hui. Tu peux corriger et ré-enregistrer.`,'good'):''}
     ${Sx.k==='Bas du corps'&&hoursSince<44&&!saved?tip(`Ta dernière séance bas du corps date de moins de 48 h. Si tes jambes sont encore courbaturées (≥ 4/5), fais plutôt la séance B ou décale.`,'warn'):''}
-    ${Sx.ex.map((spec0,ei)=>{const orig=spec0[0];const spec=[S.my.exSwap[orig]||orig,...spec0.slice(1)];const [id,,rmin,rmax,rest]=spec;const E=EX[id];const nS=setsFor(spec);const sg=suggest(id,spec);const last=lastPerf(id,today);
+    ${Sx.ex.map((spec0,ei)=>{const orig=spec0[0];const spec=[S.my.exSwap[orig]||orig,...spec0.slice(1)];const [id,,rmin,rmax,rest]=spec;const E=EX[id];const nS=BUILTIN.has(sid)?setsFor(spec):spec[1];const sg=suggest(id,spec);const last=lastPerf(id,today);
      const d=draft[id]||(draft[id]=Array.from({length:nS},(_,i)=>saved?.ex[id]?.[i]?[...saved.ex[id][i]]:[sg.w,'']));
      return `<article class="ex"><div class="row between" style="align-items:flex-start"><div style="min-width:0;flex:1"><p class="eyebrow">${ei+1}. ${esc(E.m)}</p><h3>${esc(E.n)}</h3></div><button class="btn ghost sm" data-act="rest" data-s="${rest}" data-n="${esc(E.n)}">Repos ${rest>=60?Math.floor(rest/60)+' min'+(rest%60?' '+rest%60:''):rest+' s'}</button></div>
       <div class="target"><span class="chip rose">${nS} × ${rmin}-${rmax}${E.time?' s':' reps'}</span>${!E.bw?`<span class="chip ${sg.up?'mint':''}">Charge conseillée : ${sg.w===''?'à définir':fmt(sg.w,1)+' kg'}</span>`:''}${last?`<span class="chip">Dernière fois : ${last.sets.map(s=>E.bw?s[1]:`${fmt(s[0],1)}×${s[1]}`).join(' · ')}</span>`:''}</div>
@@ -814,12 +836,12 @@ V.sport=()=>{
       <div class="sets"><div class="set small muted"><span class="n">#</span><span>${E.bw?'Lest (kg)':'Charge (kg)'}</span><span>${E.time?'Secondes':'Reps'}</span><span></span></div>
       ${d.map((st,si)=>`<div class="set"><span class="n">${si+1}</span><input type="number" step="0.5" min="0" inputmode="decimal" value="${st[0]??''}" data-act="setv" data-sid="${sid}" data-id="${id}" data-si="${si}" data-k="0" aria-label="Charge série ${si+1}" placeholder="${E.bw?'0':'kg'}"><input type="number" min="0" inputmode="numeric" value="${st[1]??''}" data-act="setv" data-sid="${sid}" data-id="${id}" data-si="${si}" data-k="1" aria-label="Répétitions série ${si+1}" placeholder="${sg.r}"><button class="check ok ${st[2]?'on':''}" data-act="setdone" data-sid="${sid}" data-id="${id}" data-si="${si}" data-rest="${rest}" data-n="${esc(E.n)}" aria-label="Série faite, lancer le repos">${ICON.check}</button></div>`).join('')}</div>
      </article>`}).join('')}
-    <button class="btn" data-act="savesession" data-sid="${sid}">Enregistrer la séance ${sid}</button>
+    <button class="btn" data-act="savesession" data-sid="${sid}">Enregistrer : ${esc(sShort(sid))}</button>
    </div>
    <div class="stack">
     <div class="card"><h3>Historique des séances</h3>${(()=>{const H=Object.entries(S.training).sort((a,b)=>a[1].d<b[1].d?1:-1).slice(0,8);
       return H.length?`<div class="list" style="margin-top:6px">${H.map(([k,t])=>{const sets=Object.values(t.ex).reduce((s,x)=>s+x.length,0);const vol=Object.values(t.ex).flat().reduce((s,x)=>s+(+x[0]||0)*(+x[1]||0),0);
-       return `<div class="li small"><div class="grow"><b>${shortDate(t.d)} · Séance ${t.s}</b><p class="muted">${Object.keys(t.ex).length} exercices · ${sets} séries${vol?` · ${fmt(vol)} kg soulevés`:''}</p></div>${ui.confirm==='ses|'+k?`<button class="btn danger sm" data-act="delses" data-k="${esc(k)}">Supprimer</button><button class="link" data-act="confirm" data-v="">Annuler</button>`:`<button class="link" data-act="confirm" data-v="ses|${esc(k)}">Supprimer</button>`}</div>`}).join('')}</div>`:'<p class="small muted" style="margin-top:6px">Tes séances enregistrées apparaîtront ici.</p>'})()}</div>
+       return `<div class="li small"><div class="grow"><b>${shortDate(t.d)} · ${esc(t.n||sShort(t.s))}</b><p class="muted">${Object.keys(t.ex).length} exercices · ${sets} séries${vol?` · ${fmt(vol)} kg soulevés`:''}</p></div>${ui.confirm==='ses|'+k?`<button class="btn danger sm" data-act="delses" data-k="${esc(k)}">Supprimer</button><button class="link" data-act="confirm" data-v="">Annuler</button>`:`<button class="link" data-act="confirm" data-v="ses|${esc(k)}">Supprimer</button>`}</div>`}).join('')}</div>`:'<p class="small muted" style="margin-top:6px">Tes séances enregistrées apparaîtront ici.</p>'})()}</div>
     <div class="card"><h3>Comment progresser</h3><div class="stack small" style="margin-top:8px">
      <p><b>Double progression.</b> Garde la même charge jusqu'à faire le haut de la fourchette sur toutes les séries. Ensuite, +2,5 kg (bas du corps) ou +1 kg (haut du corps) et repars du bas de la fourchette.</p>
      <p><b>Intensité.</b> Termine chaque série en gardant 1 à 2 répétitions en réserve, technique propre.</p>
@@ -834,6 +856,44 @@ V.sport=()=>{
   </div>`;
 };
 
+function progEditor(){
+  const P=S.my.program,on=P.on,ss=Object.entries(S.my.sessions);
+  const exOpts=sel=>Object.entries(EX).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')).map(([id,E])=>`<option value="${id}" ${id===sel?'selected':''}>${esc(E.n)}${E.time?' (durée)':''}</option>`).join('');
+  const myEx=Object.entries(S.my.ex);
+  let h=`<div class="card" style="margin-bottom:14px"><h2>Quel programme suivre ?</h2>
+   <div class="grid g2" style="margin-top:10px">
+    <button class="opt ${!on?'on':''}" data-act="progmode" data-v="motema"><span style="flex:1"><b>Programme Motema</b><br><span class="small muted">4 séances prêtes, priorité fessiers & jambes, avec progression conseillée</span></span></button>
+    <button class="opt ${on?'on':''}" data-act="progmode" data-v="mine"><span style="flex:1"><b>Mon propre programme</b><br><span class="small muted">Tes séances, tes exercices, tes séries, sur les jours de ton choix</span></span></button>
+   </div></div>`;
+  if(!on&&!ss.length)return h+`<div class="card soft"><h3>Tu as déjà un programme ?</h3><p class="small" style="margin-top:6px">Recopie-le ici : nom de chaque séance, exercices, séries, répétitions et temps de repos, puis choisis tes jours. L'app suivra ensuite tes charges et te proposera quand augmenter.</p>
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="progstart" data-v="empty">Créer mon programme</button><button class="btn ghost sm" data-act="progstart" data-v="copy">Partir du programme Motema et le modifier</button></div></div>`;
+  if(!on)return h+`<div class="card soft"><p class="small">Ton programme personnalisé (${ss.length} séance${ss.length>1?'s':''}) est enregistré mais pas actif. Choisis « Mon propre programme » pour le suivre.</p></div>`;
+  h+=`<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Ma semaine</h2><span class="chip num">${P.days.filter(x=>x&&SESSIONS[x]).length} séance${P.days.filter(x=>x&&SESSIONS[x]).length>1?'s':''}</span></div>
+   <div class="stack">${DN.map((n,i)=>`<label class="dayrow"><b>${n}</b><select id="pday${i}" data-act="pday" data-i="${i}"><option value="">Repos</option>${ss.map(([id,se])=>`<option value="${id}" ${P.days[i]===id?'selected':''}>${esc(se.n)}</option>`).join('')}</select></label>`).join('')}</div>
+   <p class="small muted" style="margin-top:10px">Le planning du jour, les besoins caloriques (plus de glucides les jours de séance) et les rappels suivent ces jours.</p></div>`;
+  h+=`<div class="stack">${ss.map(([sid,se])=>`<section class="card"><div class="fgrid">
+     <label class="f">Nom de la séance<input id="pn_${sid}" type="text" maxlength="60" value="${esc(se.n)}" data-act="pe" data-sid="${sid}" data-f="n"></label>
+     <label class="f">Zone travaillée<select id="pk_${sid}" data-act="pe" data-sid="${sid}" data-f="k">${FOCUS.map(f=>`<option ${se.k===f?'selected':''}>${f}</option>`).join('')}</select></label></div>
+    <div class="stack" style="margin-top:12px">${se.ex.map((e,i)=>`<div class="pex">
+      <label class="f full">Exercice ${i+1}<select id="px_${sid}_${i}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="0">${exOpts(e[0])}</select></label>
+      <label class="f">Séries<input id="ps_${sid}_${i}" type="number" min="1" max="10" value="${e[1]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="1"></label>
+      <label class="f">${EX[e[0]]?.time?'Sec. min':'Reps min'}<input id="pr1_${sid}_${i}" type="number" min="1" max="300" value="${e[2]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="2"></label>
+      <label class="f">${EX[e[0]]?.time?'Sec. max':'Reps max'}<input id="pr2_${sid}_${i}" type="number" min="1" max="300" value="${e[3]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="3"></label>
+      <label class="f">Repos (s)<input id="pt_${sid}_${i}" type="number" min="0" max="600" step="15" value="${e[4]}" data-act="pex" data-sid="${sid}" data-i="${i}" data-f="4"></label>
+      <div class="acts small">${i>0?`<button class="link" data-act="pexmove" data-sid="${sid}" data-i="${i}" data-d="-1">Monter</button>`:''}${i<se.ex.length-1?`<button class="link" data-act="pexmove" data-sid="${sid}" data-i="${i}" data-d="1">Descendre</button>`:''}<button class="link" data-act="pexdel" data-sid="${sid}" data-i="${i}">Retirer</button></div></div>`).join('')||'<p class="small muted">Aucun exercice pour l\'instant.</p>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="pexadd" data-sid="${sid}">+ Ajouter un exercice</button><button class="btn ghost sm" data-act="pdup" data-sid="${sid}">Dupliquer</button>
+     ${ui.confirm==='pdel|'+sid?`<button class="btn danger sm" data-act="pdel" data-sid="${sid}">Supprimer la séance</button><button class="link" data-act="confirm" data-v="">Annuler</button>`:`<button class="link" data-act="confirm" data-v="pdel|${sid}">Supprimer</button>`}</div></section>`).join('')}</div>
+   <div class="row" style="margin:14px 0"><button class="btn" data-act="padd">+ Nouvelle séance</button></div>
+   <div class="card"><h2>Un exercice manque à la liste ?</h2><p class="small muted" style="margin-top:4px">Crée-le une fois, il sera disponible dans toutes tes séances.</p>
+    <div class="fgrid" style="margin-top:10px"><label class="f">Nom<input id="nx_n" type="text" maxlength="60" placeholder="ex. Abduction à la poulie"></label>
+     <label class="f">Muscles<input id="nx_m" type="text" maxlength="40" placeholder="ex. Fessiers"></label>
+     <label class="f">Type<select id="nx_t"><option value="load">Avec charge (kg)</option><option value="bw">Poids du corps / élastique</option><option value="time">Durée (secondes)</option></select></label>
+     <label class="f">Zone<select id="nx_z"><option value="low">Bas du corps</option><option value="up">Haut du corps / abdos</option></select></label></div>
+    <label class="f" style="margin-top:10px">Conseil d'exécution (facultatif)<input id="nx_tip" type="text" maxlength="140"></label>
+    <button class="btn sm" style="margin-top:10px" data-act="newex">Créer l'exercice</button>
+    ${myEx.length?`<div class="list" style="margin-top:12px">${myEx.map(([id,E])=>`<div class="li small"><span class="grow">${esc(E.n)} · ${esc(E.m)}</span><button class="link" data-act="delex" data-id="${id}">Supprimer</button></div>`).join('')}</div>`:''}</div>`;
+  return h;
+}
 V.mobilite=()=>{
   const today=todayK();const L=ensureLog(today);
   const days=[];const start=addD(monday(new Date()),-21);for(let i=0;i<28;i++){const dk=dkey(addD(start,i));const m=S.logs[dk]?.mob||{};days.push({dk,n:Object.values(m).filter(Boolean).length})}
@@ -999,7 +1059,7 @@ V.profil=()=>{
     <div class="list" style="margin-top:10px"><div class="li">${chkBtn(P.cycleOn,'pref','data-k="cycleOn"','Suivi du cycle')}<div class="grow"><b>Suivi du cycle menstruel</b><p class="small muted">Adapte les conseils d'entraînement et de nutrition à ta phase</p></div></div></div>
     ${P.cycleOn?`<div class="fgrid" style="margin-top:8px"><label class="f">Durée habituelle du cycle (jours)<input id="p_clen" type="number" min="20" max="45" value="${P.cycleLen}" data-act="pf" data-k="cycleLen" data-num="1"></label><label class="f">Durée des règles (jours)<input id="p_plen" type="number" min="2" max="10" value="${P.periodLen}" data-act="pf" data-k="periodLen" data-num="1"></label></div>`:''}</div>
    <div class="card"><h2>Mon emploi du temps</h2>
-    <p class="small muted" style="margin:8px 0 4px">Jours d'entraînement (${P.trainDays.length})</p>${day(P.trainDays,'trainDays')}
+    ${progOn()?`<p class="small" style="margin-top:8px">Jours d'entraînement : <b>${P.trainDays.map(i=>DS[i]).join(', ')||'aucun'}</b> (définis par ton programme). <a class="link" href="#sport" data-act="gostab">Modifier</a></p>`:`<p class="small muted" style="margin:8px 0 4px">Jours d'entraînement (${P.trainDays.length})</p>${day(P.trainDays,'trainDays')}`}
     <p class="small muted" style="margin:10px 0 4px">Jours de travail</p>${day(P.workDays,'workDays')}
     <div class="fgrid" style="margin-top:12px">
      ${[['wake','Réveil'],['workStart','Début du travail'],['lunch','Pause déjeuner'],['workEnd','Fin du travail'],['trainTime','Heure de séance'],['bed','Coucher']].map(([k,l])=>`<label class="f">${l}<input id="p_${k}" type="time" value="${P[k]}" data-act="pf" data-k="${k}"></label>`).join('')}
@@ -1019,7 +1079,7 @@ V.profil=()=>{
 /* ============ ROUTER & RENDER ============ */
 function route(){const h=(location.hash||'').slice(1);ui.route=V[h]?h:'jour';render(true);}
 function render(top){
-  applyTheme();
+  applyTheme();syncProgram();
   const y=window.scrollY;
   const nav=NAV.map(([k,l,ic])=>`<a class="tab ${ui.route===k?'on':''}" href="#${k}" ${ui.route===k?'aria-current="page"':''}>${ic}<span>${l}</span></a>`).join('');
   $('#tabbar').innerHTML=nav;$('#rail').innerHTML=nav;$('#profileBtn').classList.toggle('on',ui.route==='profil');
@@ -1066,6 +1126,26 @@ document.addEventListener('click',e=>{
    case 'ics':saveFile('motema-life-planning.ics',icsText(),'text/calendar');return;
    case 'notifon':{Notification.requestPermission().then(p=>{S.profile.notif=p==='granted';mark('profile');toast(p==='granted'?'Notifications activées':'Notifications refusées par le navigateur');render()});return;}
    case 'notifoff':S.profile.notif=false;mark('profile');break;
+   case 'stab':ui.stab=ds.v;ui.confirm=null;break;
+   case 'gostab':ui.stab='prog';return;
+   case 'progmode':{const P=S.my.program;if(ds.v==='motema'){if(P.on){P.on=false;if(S.my.motemaDays)S.profile.trainDays=[...S.my.motemaDays];}}
+     else if(!P.on&&Object.keys(S.my.sessions).length){S.my.motemaDays=[...S.profile.trainDays];P.on=true;}
+     else if(!P.on){ui.progAsk=true;}
+     ui.session=null;ui.draft={};mark('profile');break;}
+   case 'progstart':{const P=S.my.program;S.my.motemaDays=[...S.profile.trainDays];
+     if(ds.v==='copy'){const map={};[...BUILTIN].forEach((k,n)=>{const id='c'+(Date.now()+n).toString(36);const B=SESSIONS[k];map[k]=id;S.my.sessions[id]={n:B.n,k:B.k,stretch:B.stretch,ex:B.ex.map(e=>[S.my.exSwap[e[0]]||e[0],...e.slice(1)])}});
+       P.days=[0,1,2,3,4,5,6].map(i=>{const x=sessionFor(dkey(addD(monday(new Date()),i)));return x?map[x]:null});}
+     else{const id='c'+Date.now().toString(36);S.my.sessions[id]={n:'Séance 1',k:'Bas du corps',stretch:'stretchLow',ex:[['hip',4,8,12,120]]};P.days=[null,null,null,null,null,null,null];P.days[S.profile.trainDays[0]??0]=id;}
+     P.on=true;ui.session=null;ui.draft={};syncProgram();mark('profile');toast('Programme créé : modifie-le comme tu veux');break;}
+   case 'padd':{const id='c'+Date.now().toString(36);const n=Object.keys(S.my.sessions).length+1;S.my.sessions[id]={n:'Séance '+n,k:'Full body',stretch:'stretchUp',ex:[['squat',3,8,12,90]]};mark('profile');break;}
+   case 'pdup':{const o=S.my.sessions[ds.sid];const id='c'+Date.now().toString(36);S.my.sessions[id]={...o,n:o.n+' (copie)',ex:o.ex.map(e=>[...e])};mark('profile');break;}
+   case 'pdel':{delete S.my.sessions[ds.sid];S.my.program.days=S.my.program.days.map(x=>x===ds.sid?null:x);ui.confirm=null;ui.session=null;mark('profile');toast('Séance supprimée');break;}
+   case 'pexadd':{S.my.sessions[ds.sid].ex.push(['squat',3,8,12,90]);delete ui.draft[ds.sid];mark('profile');break;}
+   case 'pexdel':{S.my.sessions[ds.sid].ex.splice(+ds.i,1);delete ui.draft[ds.sid];mark('profile');break;}
+   case 'pexmove':{const a=S.my.sessions[ds.sid].ex,i=+ds.i,j=i+ +ds.d;[a[i],a[j]]=[a[j],a[i]];delete ui.draft[ds.sid];mark('profile');break;}
+   case 'newex':{const n=$('#nx_n').value.trim();if(!n){toast("Donne un nom à l'exercice");return;}const t=$('#nx_t').value;const id='x'+Date.now().toString(36);
+     S.my.ex[id]={n,m:$('#nx_m').value.trim()||'Personnalisé',low:$('#nx_z').value==='low'?1:0,bw:t!=='load'?1:0,time:t==='time'?1:0,tip:$('#nx_tip').value.trim()};mark('profile');toast('Exercice créé : choisis-le dans une séance');break;}
+   case 'delex':{delete S.my.ex[ds.id];Object.values(S.my.sessions).forEach(se=>{se.ex=se.ex.filter(e=>e[0]!==ds.id)});ui.draft={};mark('profile');break;}
    case 'delextra':ensureLog(ds.dk).extra.splice(+ds.i,1);mark('logs',ds.dk);break;
    case 'wk':{if(ds.n==='0'){ui.week=null;ui.day=null;}else{ui.week=dkey(addD(pkey(wkCur()),7*+ds.n));ui.day=0;}break;}
    case 'day':ui.day=+ds.v;ui.swap=null;break;
@@ -1085,7 +1165,7 @@ document.addEventListener('click',e=>{
    case 'rest':startRest(+ds.s,ds.n);return;
    case 'savesession':{const sid=ds.sid;const ex={};Object.entries(ui.draft[sid]||{}).forEach(([id,sets])=>{const v=sets.filter(s=>s[1]!==''&&s[1]!=null).map(s=>[+s[0]||0,+s[1]||0]);if(v.length)ex[id]=v});
      if(!Object.keys(ex).length){toast('Remplis au moins une série (répétitions)');return;}
-     S.training[`${today}|${sid}`]={d:today,s:sid,ex,at:Date.now()};mark('training');toast('Séance enregistrée. Bravo !');break;}
+     S.training[`${today}|${sid}`]={d:today,s:sid,n:sShort(sid),ex,at:Date.now()};mark('training');toast('Séance enregistrée. Bravo !');break;}
    case 'play':openPlayer(ds.r);return;
    case 'ptab':ui.ptab=ds.v;break;
    case 'bilan':ui.bilan=ds.v;break;
@@ -1120,6 +1200,11 @@ document.addEventListener('change',e=>{
    case 'exchart':ui.exChart=el.value;break;
    case 'import':importData(el);return;
    case 'pf':{let v=el.value;if(ds.num)v=el.value===''&&ds.k==='goalWeight'?null:parseFloat(v);if(ds.num&&v!==null&&!isFinite(v))return;S.profile[ds.k]=v;if(ui.route==='profil')S.profile.setup=true;mark('profile');if(ds.norender)return;break;}
+   case 'pday':{S.my.program.days[+ds.i]=el.value||null;syncProgram();mark('profile');break;}
+   case 'pe':{const se=S.my.sessions[ds.sid];if(!se)return;if(ds.f==='n'){se.n=el.value.trim().slice(0,60)||'Séance';}else{se.k=el.value;se.stretch=el.value==='Bas du corps'?'stretchLow':'stretchUp';}mark('profile');break;}
+   case 'pex':{const e=S.my.sessions[ds.sid]?.ex[+ds.i];if(!e)return;const f=+ds.f;
+     if(f===0){e[0]=el.value;const E=EX[el.value];if(E?.time&&e[3]<20){e[2]=30;e[3]=45}}else{const lim=[0,[1,10],[1,300],[1,300],[0,600]][f];let v=Math.round(+el.value);if(!isFinite(v))return;e[f]=clamp(v,lim[0],lim[1]);}
+     if(e[2]>e[3]){if(f===2)e[3]=e[2];else e[2]=e[3];}delete ui.draft[ds.sid];mark('profile');break;}
    case 'note':{ensureLog(today).note=el.value.slice(0,2000);mark('logs',today);return;}
    default:return;
   }
