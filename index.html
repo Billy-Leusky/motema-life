@@ -173,7 +173,7 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in
 
 /* timeline */
 .tl{display:flex;flex-direction:column;position:relative}
-.tl-i{display:grid;grid-template-columns:52px 18px 1fr;gap:10px;align-items:start;padding:6px 0}
+.tl-i{display:grid;grid-template-columns:52px 18px 1fr 34px;gap:10px;align-items:start;padding:6px 0}
 .tl-i .t{font-weight:800;font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:1px}
 .tl-i .d{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--rose);background:var(--surface);margin-top:4px;position:relative}
 .tl-i .d::after{content:"";position:absolute;left:3px;top:14px;width:3px;height:34px;background:var(--line)}
@@ -183,6 +183,8 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--in
 .tl-i.past:not(.done){opacity:.6}
 .tl-i .what{min-width:0}
 .tl-i .what b{display:block}
+.tl-i .check{width:28px;height:28px;justify-self:end}
+.tl-i.done .what b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--rose) 60%,transparent)}
 
 /* water */
 .glasses{display:flex;flex-wrap:wrap;gap:6px}
@@ -788,6 +790,7 @@ function lineChart(series,opts={}){
 }
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
 function seg(items,cur,act){return `<div class="seg" role="tablist">${items.map(([v,l,dot])=>`<button role="tab" aria-selected="${v===cur}" class="${v===cur?'on':''}" data-act="${act}" data-v="${v}">${l}${dot?'<span class="dot"></span>':''}</button>`).join('')}</div>`;}
+const HABK=['wake','work','move','eve'];
 const chkBtn=(on,act,attrs='',label='Cocher')=>`<button class="check ${on?'on':''}" data-act="${act}" ${attrs} aria-pressed="${!!on}" aria-label="${label}">${ICON.check}</button>`;
 
 /* ============ TIMELINE ============ */
@@ -795,19 +798,19 @@ function timeline(dk){
   const P=S.profile,L=S.logs[dk]||{meals:{},mob:{}},d=pkey(dk),train=isTrain(dk),sid=sessionFor(dk);
   const plan=getPlan(dkey(monday(d))).days[dow(d)];const work=P.workDays.includes(dow(d));
   const w=toMin(P.wake),bed=toMin(P.bed)<w?toMin(P.bed)+1440:toMin(P.bed);const tt=toMin(P.trainTime);const done=!!S.training[`${dk}|${sid}`];
-  const it=[];const add=(t,title,detail,state,kind)=>it.push({t,title,detail,done:state,kind});
-  add(w,'Réveil','Un grand verre d\'eau et la lumière du jour',null,'wake');
+  const H=L.hab||{};const it=[];const add=(t,title,detail,state,kind)=>it.push({t,title,detail,done:state,kind});
+  add(w,'Réveil','Un grand verre d\'eau et la lumière du jour',!!H.wake,'wake');
   if(P.rem.routine)add(w+10,'Mobilité du matin','Routine de 8 min',!!L.mob?.morning,'mob');
   add(w+35,'Petit-déjeuner',RECIPES[plan.b].n,!!L.meals?.b,'meal');
-  if(work)add(toMin(P.workStart),'Début du travail','Pense à ta gourde sur le bureau',null,'work');
+  if(work)add(toMin(P.workStart),'Début du travail','Pense à ta gourde sur le bureau',!!H.work,'work');
   add(toMin(P.lunch),'Déjeuner',RECIPES[plan.l].n,!!L.meals?.l,'meal');
-  if(P.rem.move)add(toMin(P.lunch)+35,'Marche digestive','10 à 15 min dehors · bon pour tes pas',null,'move');
+  if(P.rem.move)add(toMin(P.lunch)+35,'Marche digestive','10 à 15 min dehors · bon pour tes pas',!!H.move,'move');
   const snackT=train?tt-75:(work?toMin(P.workEnd)-60:16*60+30);
   add(snackT,'Collation',RECIPES[plan.s].n+(train?' · carburant pour la séance':''),!!L.meals?.s,'meal');
   if(train){add(tt,sTitle(sid),'Environ 60 min, échauffement compris',done,'train');add(tt+65,'Étirements',MOB[SESSIONS[sid].stretch].n+' · 6 min',!!L.mob?.stretch,'mob');}
   else{add(work?toMin(P.workEnd)+30:17*60+30,'Récupération active','Routine récup 15 min + marche 30 min',!!L.mob?.recovery,'mob');}
   const dinT=train?Math.max(tt+95,19*60+30):19*60+45;add(Math.min(dinT,bed-150),'Dîner',RECIPES[plan.d].n,!!L.meals?.d,'meal');
-  add(bed-60,'Routine du soir','Écrans off, lumière douce, prépare tes affaires',null,'eve');
+  add(bed-60,'Routine du soir','Écrans off, lumière douce, prépare tes affaires',!!H.eve,'eve');
   add(bed,'Coucher',`Réveil prévu à ${P.wake} · ${fmt((w+1440-bed)/60,1)} h de sommeil possibles`,null,'bed');
   return it.sort((a,b)=>a.t-b.t);
 }
@@ -845,7 +848,7 @@ V.jour=()=>{
       ${extraBlock(dk)}
     </div>
     <div class="card"><div class="card-h"><h2>Planning du jour</h2><a class="link" href="#profil">Mes horaires</a></div>
-      <div class="tl">${tl.map((x,i)=>`<div class="tl-i ${x.done?'done':''} ${i===nextI?'now':''} ${x.t+30<now?'past':''}"><span class="t">${fromMin(x.t)}</span><span class="d"></span><div class="what"><b>${esc(x.title)}</b><span class="small muted">${esc(x.detail)}</span></div></div>`).join('')}</div>
+      <div class="tl">${tl.map((x,i)=>`<div class="tl-i ${x.done?'done':''} ${i===nextI?'now':''} ${x.t+30<now?'past':''}"><span class="t">${fromMin(x.t)}</span><span class="d"></span><div class="what"><b>${esc(x.title)}</b><span class="small muted">${esc(x.detail)}</span></div>${HABK.includes(x.kind)?chkBtn(x.done,'hab',`data-k="${x.kind}" data-dk="${dk}"`,x.title):'<span></span>'}</div>`).join('')}</div>
     </div>
   </div>
   <div class="grid g3" style="margin-top:14px">
@@ -1310,6 +1313,7 @@ document.addEventListener('click',async e=>{
    case 'sleepq':ensureLog(today).sleep.q=+ds.n;mark('logs',today);break;
    case 'energy':ensureLog(today).energy=+ds.n;mark('logs',today);break;
    case 'recov':ensureLog(today).recov=+ds.n;mark('logs',today);break;
+   case 'hab':{const L=ensureLog(ds.dk);L.hab=L.hab||{};L.hab[ds.k]=!L.hab[ds.k];mark('logs',ds.dk);break;}
    case 'mob':{const L=ensureLog(today);L.mob[ds.k]=!L.mob[ds.k];mark('logs',today);break;}
    case 'addextra':{const L=ensureLog(ds.dk);const AF=allFoods();const q=$('#xfood').value.trim().toLowerCase();const id=q?Object.keys(AF).find(k=>AF[k].n.toLowerCase()===q):'';const g=+$('#xg').value||0;
      ui.openExtra=ds.dk;
